@@ -1,0 +1,254 @@
+==============================================================================
+SYSTEM ADMINISTRATION CHEAT SHEET
+==============================================================================
+
+Commands
+--------
+
+### Shutdown/Startup
+• Stop-Computer -Force - Shutdown computer.
+• Restart-Computer -Force - Reboot computer.
+
+### Directories
+• Get-Location - Print working directory.
+• Set-Location ~ - Change directory to home.
+• Set-Location - - Previous directory.
+• Set-Location ..\.. - Last 2 directories.
+• Get-ChildItem -Force | Format-Table Mode, Length, LastWriteTime, Name - List files, permissions, and sizes.
+• New-Item -ItemType Directory -Name "[NAME]" - Make directory.
+
+
+### File Management
+• icacls "[FILE]" /grant "[USER]:([PERMISSIONS])" - Add permissions to file.
+• icacls "[FILE]" /remove "[USER]" - Remove permissions from file.
+• icacls "[DIRECTORY]" - Shows default inherited permissions for all files in a directory.
+• icacls "[DIRECTORY]" /inheritance:d /grant "[USER]:(OI)(CI)([PERMISSIONS])" - Changes default inherited permissions for new files in a directory.
+• Move-Item -Path "[FILE PATH]" -Destination "[NEW DIR]" - Move a file.
+• tar -xvf "[FILE.tar]" - Extract an uncompressed .tar archive.
+• tar -xzvf "[FILE.tar.gz]" - Extract a gzip-compressed .tar.gz or .tgz archive (built-in bsdtar).
+• tar -xjvf "[FILE.tar.bz2]" - Extract a bzip2-compressed .tar.bz2 archive (built-in bsdtar).
+• tar -xJvf "[FILE.tar.xz]" - Extract an xz-compressed .tar.xz archive (built-in bsdtar).
+• tar --zstd -xvf "[FILE.tar.zst]" - Extract a Zstandard-compressed .tar.zst archive (requires zstd/7-Zip).
+• tar -xvf "[ARCHIVE]" -C "[TARGET_DIR]" - Extract any .tar archive into a specific target directory.
+• Expand-Archive -Path "[FILE.zip]" -DestinationPath . - Extract a .zip archive into the current directory.
+• Expand-Archive -Path "[FILE.zip]" -DestinationPath "[TARGET_DIR]" - Extract a .zip archive into a specific directory.
+• tar -tf "[FILE.zip]" - List the contents of a .zip archive without extracting it.
+• tar -xvf "[FILE.gz]" - Decompress a single .gz file (built-in bsdtar; or use 7z e "[FILE.gz]").
+• 7z e "[FILE.bz2]" - Decompress a single .bz2 file in place (requires 7-Zip).
+• 7z x "[FILE.7z]" - Extract a .7z (or .rar/.iso) archive preserving full directory paths (requires 7-Zip).
+• unrar x "[FILE.rar]" - Extract a .rar archive preserving full directory paths (requires WinRAR CLI / UnRAR).
+
+
+### Package Management
+• winget upgrade --all - Full system package upgrade.
+• winget install "[PACKAGE]" - Install a package and its required dependencies.
+• winget uninstall "[PACKAGE]" - Remove a package and its associated files.
+• winget search "[KEYWORD]" - Search repositories for a package by name or description.
+• winget show "[PACKAGE]" - Display detailed information and metadata for a package.
+• winget list --upgrade-available - List installed packages that have pending updates or version mismatches.
+• choco install "[PACKAGE]" -y - Install a package and its dependencies from the community Chocolatey repository (requires Chocolatey).
+• choco uninstall "[PACKAGE]" --remove-dependencies - Clean up a package and unneeded dependencies installed via Chocolatey (requires Chocolatey).
+
+### User Management
+• New-LocalUser -Name "[USERNAME]" - Create a user account.
+• New-LocalUser -Name "[USERNAME]" -FullName "[FIRST NAME LAST NAME]" -Description "[PHONE NUMBER, EMAIL ADDRESS]" - Add user with comments.
+• Remove-LocalUser -Name "[USERNAME]" - Delete a user account.
+• Remove-LocalUser -Name "[USERNAME]"; Remove-Item "C:\Users\[USERNAME]" -Recurse -Force - Delete a user account along with their home profile directory.
+• runas /user:[USERNAME] powershell - Switch user account.
+• Set-LocalUser -Name "[USERNAME]" -Description "[COMMENTS]" - Add comments to a user's local account description.
+• Set-LocalUser -Name "[USERNAME]" -AccountExpires "[YYYY-MM-DD]" - Set an expiration date for a user account.
+• reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v Shell /t REG_SZ /d "[SHELL PATH]" /f - Change Windows default system shell.
+• net user "[USERNAME]" - Password audit.
+• Set-LocalUser -Name "[USERNAME]" -Password (Read-Host -AsSecureString) - Change user's password.
+• net accounts /maxpwage:[DAYS] - Set maximum password expiration age in days across local accounts.
+
+### Group Management
+• New-LocalGroup -Name "[GROUP NAME]" - Create a new group.
+• Add-LocalGroupMember -Group "[GROUP NAME]" -Member "[USERNAME]" - Add user to a group.
+• Remove-LocalGroupMember -Group "[GROUP NAME]" -Member "[USERNAME]" - Remove user from a group.
+• Remove-LocalGroup -Name "[GROUP NAME]" - Delete an existing group.
+• Rename-LocalGroup -Name "[OLD GROUP NAME]" -NewName "[NEW GROUP NAME]" - Rename an existing group.
+• Get-LocalGroup -Name "[GROUP NAME]" | Select-Object Name, SID - View the Security Identifier (SID) of a group (Windows SIDs are immutable once generated).
+
+### Disk Space & Usage Diagnostics
+• Get-Volume - Display mounted volumes, filesystem types, and free/used disk space in human-readable units.
+• fsutil fsinfo volumeinfo [DRIVE_LETTER]: - Display filesystem metadata, cluster sizes, and volume limits to check for filesystem exhaustion.
+• Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, UniqueId, Type - Display partition attributes including Unique IDs (GUIDs) and partition types.
+• Get-CimInstance Win32_MountPoint - Display all currently mounted volumes and directory mount points.
+• Add-PartitionAccessPath -DiskNumber [DISK_NUM] -PartitionNumber [PART_NUM] -AccessPath "[DRIVE_LETTER]:\" - Mount a filesystem or partition to a drive letter or directory.
+• Remove-PartitionAccessPath -DiskNumber [DISK_NUM] -PartitionNumber [PART_NUM] -AccessPath "[DRIVE_LETTER]:\" - Unmount a mounted filesystem safely.
+• Repair-Volume -DriveLetter [DRIVE_LETTER] -Scan - Check and repair a Windows filesystem (or chkdsk [DRIVE_LETTER]: /f).
+
+### Formatting
+• Get-Disk | Select-Object Number, FriendlyName, BusType, PartitionStyle, OperationalStatus, IsReadOnly, Size - Display disk numbers, hardware model, bus/transport type (e.g., USB), partition style, read-only status, and size.
+• Clear-Disk -Number [DISK_NUM] -RemoveData -RemoveOEM -Confirm:$false - Wipe all existing partition tables and filesystem signatures from the USB drive.
+• diskpart - Open the interactive partitioning utility for the USB drive (built-in).
+	• convert gpt - Create a new empty GPT partition table inside diskpart (after selecting disk).
+	• convert mbr - Create a new empty MBR/DOS partition table inside diskpart (after selecting disk).
+	• create partition primary - Create a new partition inside diskpart (uses full drive by default).
+	• set id=[TYPE_ID] - Change the partition type inside diskpart (e.g., 07 for NTFS/exFAT, 0b for FAT32, ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 for GPT Basic Data).
+	• exit - Save changes and exit diskpart (diskpart writes partition changes immediately upon execution).
+• Update-HostStorageCache - Force Windows Storage Management to re-read updated disk and partition tables immediately without rebooting.
+• Format-Volume -DriveLetter [DRIVE_LETTER] -FileSystem FAT32 -NewFileSystemLabel "[LABEL]" - Make a FAT32 filesystem for universal compatibility across Linux, Windows, and macOS.
+
+### Encryption
+• Enable-BitLocker -MountPoint "[DRIVE_LETTER]:" -EncryptionMethod XtsAes256 -PasswordProtector - Encrypt the partition using BitLocker and set a passphrase (requires Windows 11 Pro/Enterprise/Education).
+• Unlock-BitLocker -MountPoint "[DRIVE_LETTER]:" -Password (Read-Host -AsSecureString) - Unlock the BitLocker partition so the filesystem can be accessed.
+• Format-Volume -DriveLetter [DRIVE_LETTER] -FileSystem NTFS -NewFileSystemLabel "[LABEL]" - Create an NTFS filesystem inside the unlocked BitLocker volume.
+• Lock-BitLocker -MountPoint "[DRIVE_LETTER]:" - Close and lock the encrypted BitLocker volume once operations are complete.
+• Add-BitLockerKeyProtector -MountPoint "[DRIVE_LETTER]:" -RecoveryPasswordProtector - Add a backup 48-digit recovery password protector to the BitLocker volume.
+• Remove-BitLockerKeyProtector -MountPoint "[DRIVE_LETTER]:" -KeyProtectorId "[PROTECTOR_ID]" - Remove an existing passphrase or key protector from a BitLocker volume.
+
+### System Monitoring
+• Get-Process | Sort-Object CPU -Descending - Display real-time CPU usage, memory consumption, and active processes.
+• taskmgr - Launch the interactive GUI Task Manager process and resource viewer with tree view and easy process killing.
+• perfmon /res - Launch Resource Monitor displaying real-time CPU, memory, disk, and network graphs.
+• Get-Process | Select-Object Id, ProcessName, CPU, WorkingSet, Path - Take a snapshot of all currently running processes, their PIDs, CPU/memory metrics, and executable paths.
+• Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 - List the top 10 memory-consuming processes on the system.
+• Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 - List the top 10 CPU-consuming processes on the system.
+• Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name - Display running processes with their PIDs and Parent PIDs to map parent-child trees.
+• Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory, TotalVirtualMemorySize, FreeVirtualMemory - Display total and free RAM and virtual/pagefile memory in kilobytes.
+• (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime - Display how long the system has been running since last boot.
+• Get-CimInstance Win32_Processor | Select-Object Name, Architecture, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, L2CacheSize, L3CacheSize - Display CPU architecture, core/thread counts, clock speeds, and cache sizes.
+• Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 5 - Collect and report live CPU activity metrics over 5 one-second intervals.
+
+### Scheduled Tasks
+• taskschd.msc - Open the graphical Task Scheduler to add, modify, or delete scheduled jobs.
+• Get-ScheduledTask - Display all active scheduled tasks registered on the system.
+• Unregister-ScheduledTask -TaskName "[TASK_NAME]" -Confirm:$false - Remove a scheduled task without confirmation (omit -Confirm:$false to prompt first).
+• Get-ScheduledTask | Where-Object {$_.Principal.UserId -like "*[USERNAME]*"} - View the scheduled tasks configured to run under a specific user (requires Administrator).
+• Set-ScheduledTask -TaskName "[TASK_NAME]" -User "[USERNAME]" - Modify a scheduled task's user or settings for a specific user (requires Administrator).
+• Get-Service -Name "Schedule" - Check if the Windows Task Scheduler service is running.
+• Set-Service -Name "Schedule" -StartupType Automatic; Start-Service -Name "Schedule" - Start and enable the Task Scheduler service at boot.
+• Get-WinEvent -LogName "Microsoft-Windows-TaskScheduler/Operational" -MaxEvents 20 - Monitor scheduled task execution logs in Event Viewer.
+
+### Logging
+• Get-WinEvent -LogName System -MaxEvents 50 - View recent System event logs with detailed error explanations.
+• Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='[SERVICE_NAME]'} -MaxEvents 20 - View log output for a specific service or application provider.
+• Get-WinEvent -FilterHashtable @{LogName='System'; Level=1,2} - Filter and display all Critical and Error-level system logs.
+• Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Kernel-*'; Level=2,3} - Display kernel hardware and driver errors/warnings with timestamps.
+• Get-CimInstance Win32_Service | Where-Object {$_.StartMode -eq 'Auto' -and $_.State -ne 'Running'} - List all automatic services that have failed to start or stopped unexpectedly.
+• Get-NetTCPConnection -LocalPort [PORT] | Select-Object LocalAddress, LocalPort, State, OwningProcess - Identify which process and PID is currently listening on or using a specific network port.
+• openfiles /query - List all open files and processes currently accessing local/shared directories (requires openfiles /local on + reboot, or Sysinternals handle.exe).
+
+### Networking
+• Get-NetAdapter - Check the status of network interfaces managed by Windows.
+• netsh wlan show networks - Scan for and list available Wi-Fi networks.
+• netsh wlan connect name="[SSID]" - Connect to a configured Wi-Fi network profile.
+• ipconfig /all - Display active network interfaces, MAC addresses, and IP configurations.
+• Enable-NetAdapter -Name "[INTERFACE]" - Enable a network interface.
+• Disable-NetAdapter -Name "[INTERFACE]" - Disable a network interface.
+• netsh wlan show interfaces - Display wireless network interfaces, SSIDs, and signal strength.
+• Get-NetTCPConnection -State Listen; Get-NetUDPEndpoint - List all listening TCP/UDP ports and the owning process IDs using them.
+• Test-Connection -ComputerName "[HOST/IP]" -Count [COUNT] - Test network reachability and latency to a target host.
+• tracert "[HOST/IP]" - Trace the network path and hops packets take to a destination.
+• Resolve-DnsName "[DOMAIN]" -Type ANY - Query DNS servers for detailed domain name resolution records.
+• nslookup "[DOMAIN]" - Query DNS to resolve a domain name to an IP address (or vice versa).
+• Invoke-WebRequest -Uri "[URL]" -OutFile "[FILENAME]" - Download a file from a web or FTP server via the command line.
+• Test-NetConnection -ComputerName "[HOST/IP]" -Port [PORT] - Test if a specific TCP port is open and reachable on a remote host.
+• netsh trace start capture=yes tracefile=C:\capture.etl - Capture live network packets on interfaces to an ETL trace file (stop with netsh trace stop).
+• Rename-Computer -NewName "[HOSTNAME]" - Set the system's hostname (use $env:COMPUTERNAME or hostname to view).
+
+### Windows RE (WinRE) & Offline Recovery Environment
+• diskpart -> select volume [VOL_NUM] -> assign letter=C - Assign a drive letter to a broken system's OS partition inside Windows Recovery Environment (WinRE).
+• bcdboot C:\Windows /s [EFI_DRIVE]: /f UEFI - Rebuild UEFI boot files and connect system device paths from the offline Windows directory to the EFI System Partition.
+• dism /Image:C:\ /Get-Drivers - Inspect offline kernel drivers and system packages inside the mounted Windows image before performing offline repairs.
+• cmd.exe - Enter the offline Windows Command Prompt inside WinRE to perform offline system repairs.
+• attrib -r -s -h C:\Windows\System32\drivers\etc\hosts - Remove read-only, system, and hidden attributes during recovery so protected configuration files can be edited.
+
+### Process, Memory & Service Recovery
+• tasklist /v - List all running processes, PIDs, session names, and memory usage using standard Windows syntax.
+• Stop-Process -Id [PID] - Send a graceful close signal to stop a hung or misbehaving process.
+• Stop-Process -Id [PID] -Force - Forcefully terminate an unresponsive process immediately.
+• Get-PSDrive -PSProvider FileSystem - Display mounted filesystem drive space usage in gigabytes to identify full partitions (such as C:).
+• Get-ChildItem "[DIRECTORY]" | ForEach-Object { [PSCustomObject]@{Name=$_.Name; SizeKB=[math]::Round((Get-ChildItem $_.FullName -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum / 1KB, 2)} } - Summarize disk usage in kilobytes for each item inside a directory to locate runaway log or cache files.
+
+### Permissions, Configuration & Boot Repair
+• icacls "C:\Windows\System32\drivers\etc\hosts" /reset - Restore default inherited ACL permissions on protected system files if broken permissions lock out access.
+• icacls "C:\Windows\System32\config\SAM" /inheritance:r /grant "SYSTEM:(F)" - Restore secure SYSTEM-only permissions on the local SAM authentication database.
+• takeown /f "[FILE_PATH]" /a && icacls "[FILE_PATH]" /grant Administrators:F - Restore Administrators ownership and full control on critical system files.
+• sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows - Validate and repair protected Windows system files offline to prevent corruption from locking out boot or admin access.
+• bcdedit /set {default} bootlog Yes - Enable boot logging (ntbtlog.txt) to diagnose hardware failures, stop codes, or missing driver errors during boot.
+• bcdedit /set {current} safeboot minimal - Switch Windows to Safe Mode minimal maintenance environment on next reboot.
+• shutdown /r /t 0 - Safely terminate processes, flush disk buffers, and reboot the system immediately after completing repairs.
+
+### Miscellaneous
+• psexec -i -s powershell.exe - Launch a shell as NT AUTHORITY\SYSTEM (requires Sysinternals PsExec).
+• Get-ChildItem Env: - View environment variables.
+• $Host.Runspace.Id - Display current PowerShell host runspace/nesting level.
+
+Reference
+-----------
+
+### Basic icacls Permission Modes
+
+• R - Read-only access
+• W - Write-only access
+• RX - Read and execute access
+• M - Modify access (Read, Write, Execute, Delete)
+• F - Full control
+
+### Advanced Permission Flags & Inheritance
+• (OI) - Object Inherit (files inherit permissions)
+• (CI) - Container Inherit (subfolders inherit permissions)
+• (IO) - Inherit Only (applies to children, not current folder)
+• (D) - Delete access
+
+### Built-in Security Principals
+• SYSTEM - Operating system kernel/services
+• Administrators - Local administrator group
+• Users - Standard local user group
+• Everyone - All authenticated and anonymous users
+
+Important Files
+---------------
+• $PROFILE - PowerShell user/global profile script settings.
+• C:\Windows\System32\drivers\etc\hosts - Local static hostname-to-IP resolution table.
+• C:\Users\Default - Template profile files copied upon user account creation.
+
+### Permissions Breakdown (icacls / Get-Acl)
+PRINCIPAL               INHERITANCE  PERMISSIONS
+----------------------  -----------  -----------
+BUILTIN\Administrators  (OI)(CI)     (F)
+
+### Local Account Entry Breakdown (net user / Get-LocalUser)
+USERNAME  ENABLED  SID                                           DESCRIPTION                  HOME DIR         SHELL
+--------  -------  --------------------------------------------  ---------------------------  ---------------  --------------
+jsmith    True     S-1-5-21-3623811015-3361044348-30300820-1001  Jane Smith,Room 26,555-1000  C:\Users\jsmith  powershell.exe
+
+### Windows Security Identifier (SID) Numbering Conventions
+RID / SID               DESCRIPTION
+----------------------  ------------------------
+S-1-5-18                Local System (Root equivalent)
+S-1-5-32-544            Built-in Administrators
+500-999                 Built-in system/service accounts (e.g., 500 = Built-in Administrator)
+1000+                   Standard local user accounts (e.g., 1001+)
+
+### Scheduled Task Trigger Syntax (New-ScheduledTaskTrigger)
+TRIGGER FLAG    FREQUENCY     EXAMPLE VALUE              DESCRIPTION
+--------------  ------------  -------------------------  -----------------------------------
+-Once           Single run    -At 3:00AM                 Runs once at specified time
+-Daily          Every N days  -DaysInterval 1 -At 9am    Runs daily at specified time
+-Weekly         Specific days -DaysOfWeek Monday,Friday  Runs on selected days of week
+-AtStartup      Boot trigger  (No time required)         Runs immediately at system boot
+-AtLogOn        Logon trigger -User "jsmith"             Runs when user logs into Windows
+
+
+PARAMETER       TYPE          ALLOWED VALUES             NOTES
+--------------  ------------  -------------------------  -----------------------------------
+-At             DateTime      "12:00AM" - "11:59PM"      24-hour or 12-hour AM/PM format
+-DaysInterval   Int32         1 - 365                    Interval between daily runs
+-DaysOfWeek     DayOfWeek[]   Sunday - Saturday          Comma-separated day names
+-WeeksInterval  Int32         1 - 52                     Interval between weekly runs
+
+### Secure Services
+PROTOCOL  PORT     DESCRIPTION
+--------  -------  ------------------------
+https     443/tcp  HTTP protocol over TLS/SSL
+https     443/udp  HTTP protocol over TLS/SSL
+ldaps     636/tcp  LDAP over SSL
+ldaps     636/udp  LDAP over SSL
+imaps     993/tcp  IMAP over SSL
+imaps     993/udp  IMAP over SSL
+pop3s     995/tcp  POP-3 over SSL
+pop3s     995/udp  POP-3 over SSL

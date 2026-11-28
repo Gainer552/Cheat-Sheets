@@ -1,0 +1,104 @@
+==============================================================================
+CLEAN CODE PROGRAMMING GUIDELINES CHEAT SHEET
+==============================================================================
+
+Coding Practices & Principles
+-----------------------------
+
+### Naming & Identifiers
+• Intention-Revealing Names - Choose variable, function, and class names that explicitly state why it exists, what it does, and how it is used. Tip: If a name requires a comment to explain its purpose, rename it.
+• Avoid Disinformation & Encoding - Eliminate Hungarian notation (e.g., strName, iCount), ambiguous abbreviations, and misleading suffixes like List when the type is a Set or Map. Tip: Spell words out fully so identifiers are pronounceable and searchable.
+• Boolean Naming Conventions - Prefix boolean variables and predicate functions with auxiliary verbs like is, has, can, or should (e.g., isAuthenticated, hasPermission). Tip: Always name booleans positively (isValid instead of isNotInvalid) to prevent double negatives.
+• Domain-Consistent Vocabulary - Use one consistent term per concept across the entire codebase (e.g., pick fetch, retrieve, or get and stick to it). Tip: Mirror the exact ubiquitous terminology used by domain experts and business logic.
+• Meaningful Context - Group related variables into cohesive classes or structs rather than prefixing multiple loose variables (e.g., addrStreet, addrCity -> Address.street). Tip: Keep scope small so variable context remains obvious without prefixes.
+
+### Functions & Methods
+• Single Responsibility Principle (SRP) - Write small functions that do one thing, do it well, and do it only. Tip: If you can extract another meaningfully named function from inside a function, it is doing too much.
+• Stepdown Rule & Abstraction Levels - Keep all statements within a function at the exact same level of abstraction, reading top-to-bottom like a narrative. Tip: Never mix high-level business orchestration with low-level string parsing or bit manipulation in one function.
+• Minimize Function Arguments - Limit parameters to zero (niladic), one (monadic), or two (dyadic); wrap three or more related arguments into a dedicated parameter object. Tip: Never pass boolean flag arguments into a function—split it into two separate functions instead.
+• Eliminate Hidden Side Effects - Ensure functions only perform the action promised by their name without secretly mutating global state or input arguments. Tip: Separate commands (functions that mutate state and return void) from queries (functions that return data with zero side effects).
+• Guard Clauses & Early Returns - Validate edge cases and invalid inputs at the top of a function and return early to flatten deep if/else nesting. Tip: Keep the primary "happy path" unindented at the bottom of the function.
+
+### Variables, State & Data Structures
+• Immutability by Default - Declare variables as constant/readonly (const, final, val) by default and only allow mutability when explicitly required. Tip: Immutable data eliminates accidental state corruption and makes concurrent code drastically easier to reason about.
+• Eliminate Magic Numbers & Strings - Replace raw, unexplained literals in logic with named constants that express their domain meaning (e.g., MAX_RETRY_ATTEMPTS = 3). Tip: Exceptions are universal mathematical constants like 0, 1, or -1 in standard loop/index idioms.
+• Minimize Variable Scope & Lifetime - Declare variables as close as possible to their first point of use and keep their lifetime short. Tip: Avoid declaring all local variables at the top of a function block.
+• Encapsulate Data vs. Expose Behavior - Hide internal data representations behind clean behavioral methods in objects, or use pure passive data transfer objects (DTOs) with no logic. Tip: Follow the Law of Demeter—avoid train-wreck chaining like a.getB().getC().doWork().
+• Null Safety & Explicit Absence - Avoid returning or passing null; return empty collections, Optional/Maybe types, or Null Objects instead. Tip: Validate null/undefined strictly at system boundaries so internal code stays free of repetitive null checks.
+
+### Control Flow & Expressions
+• Decompose Complex Conditionals - Extract multi-clause boolean expressions inside if/while statements into well-named helper booleans or predicate functions. Tip: Readers should understand the intent of a condition without mentally evaluating operator precedence.
+• Favor Polymorphism Over Switch/If-Else Chains - Replace repeated switch or if-else blocks dispatching on type codes with polymorphic interfaces or strategy maps. Tip: Keep switch statements isolated to a single factory function that instantiates the right subtype.
+• Positive & Linear Logic - Structure conditional branches with the positive, expected case first and the negative/error case second. Tip: Avoid ternary operators nested inside other ternary operators.
+• Declarative Collection Pipelines - Prefer clear functional operations (map, filter, reduce) over manual index-tracked loops when transforming data. Tip: Fall back to a standard loop if a functional chain grows beyond 3-4 steps or mutates external variables.
+
+### Error Handling
+• Prefer Exceptions or Result Types Over Error Codes - Use structured exceptions or explicit Result/Either types instead of returning integer error codes that callers forget to check. Tip: Keep happy-path business logic completely separated from error-recovery blocks.
+• Fail Fast with Contextual Messages - Validate invariants immediately and throw/return errors containing actionable context (operation attempted, relevant IDs, failure reason). Tip: Never catch and swallow an exception with an empty catch block.
+• Wrap Third-Party Exceptions - Define domain-specific exception classes and wrap external library errors at architectural boundaries. Tip: Wrapping external errors prevents third-party API changes from leaking across your entire codebase.
+• Clean Resource Management - Always release file handles, database connections, and locks deterministically using try-with-resources, using, or defer blocks. Tip: Never rely on garbage collection to clean up non-memory system resources.
+
+### Comments & Formatting
+• Explain "Why", Never "What" - Reserve comments for architectural intent, non-obvious business constraints, regex explanations, or algorithmic trade-offs. Tip: Never write comments that merely restate what the syntax already says (e.g., // increment i).
+• Delete Commented-Out Code - Remove dead or commented-out blocks of code immediately instead of leaving them in source files. Tip: Version control (Git) remembers old code forever; dead code in files only rots and confuses readers.
+• Vertical & Horizontal Formatting - Group closely related lines together without blank lines, separate distinct concepts with a single blank line, and keep line lengths readable (80-120 chars). Tip: Enforce automated formatting (Prettier, Black, clang-format) so style is uniform across every file.
+• Dependency Direction & Coupling - Depend on abstractions (interfaces/protocols) rather than concrete low-level implementations. Tip: Keep modules loosely coupled and highly cohesive so changing one file does not cascade into dozens of edits.
+
+Reference
+-----------
+
+### SOLID Principles
+• S - Single Responsibility Principle (a class/module should have only one reason to change)
+• O - Open/Closed Principle (open for extension via new code, closed for modification of existing code)
+• L - Liskov Substitution Principle (subtypes must be substitutable for their base types without breaking behavior)
+• I - Interface Segregation Principle (prefer many small, client-specific interfaces over one fat general interface)
+• D - Dependency Inversion Principle (high-level modules should depend on abstractions, not concrete details)
+
+### Core Clean Code Heuristics
+• DRY - Don't Repeat Yourself (every piece of domain knowledge must have a single, authoritative representation)
+• KISS - Keep It Simple, Stupid (choose the simplest readable solution over clever, over-engineered abstractions)
+• YAGNI - You Aren't Gonna Need It (do not write speculative code or hooks for hypothetical future requirements)
+• CQS - Command-Query Separation (methods either change state OR return data, never both)
+
+### Function Argument Guidelines
+• 0 Arguments (Niladic) - Ideal; easiest to read, test, and reason about
+• 1 Argument (Monadic) - Clean; ideal for transforming input or checking a state
+• 2 Arguments (Dyadic) - Acceptable when arguments have a natural cohesion (e.g., Point(x, y))
+• 3+ Arguments (Polyadic) - Avoid; refactor into a cohesive Parameter Object or Builder
+
+Important Code Smells
+---------------------
+• Long Method / God Class - Functions exceeding ~20-30 lines or classes handling multiple unrelated responsibilities.
+• Primitive Obsession - Using raw strings/ints for domain concepts (e.g., Email, Currency, UserId) instead of small Value Objects.
+• Feature Envy - A method that accesses data from another object far more than its own object.
+• Shot-Gun Surgery - Making one logical change requires editing many small pieces across dozens of different files.
+
+### Naming & Refactoring Breakdown
+CODE SMELL            BAD EXAMPLE                  CLEAN REFACTORING
+--------------------  ---------------------------  -------------------------------------------
+Magic Number          if (status == 4)             if (status == OrderStatus.SHIPPED)
+Boolean Flag Arg      render(true)                 renderForPrint() / renderForScreen()
+Negative Boolean      if (!isNotReady)             if (isReady)
+Train-Wreck Chain     user.getProfile().getZip()   user.getPostalCode()
+
+### Guard Clause Refactoring Example
+PATTERN               STRUCTURE                    READABILITY IMPACT
+--------------------  ---------------------------  -------------------------------------------
+Nested Arrow Code     if (a) { if (b) { work(); }} High cognitive load; tracks multiple open scopes
+Flat Guard Clauses    if (!a) return; work();      Linear flow; edge cases cleared immediately
+
+### Comment Classification Rules
+TYPE                  ACTION                       EXAMPLE
+--------------------  ---------------------------  -------------------------------------------
+Intent / Warning      KEEP                         // Use binary search here; dataset exceeds 1M rows
+Legal / License       KEEP                         // SPDX-License-Identifier: MIT
+Redundant Noise       DELETE                       // Set user age to 25 -> user.age = 25;
+Dead Code             DELETE                       // const oldPrice = calcLegacyPrice(item);
+
+### Complexity & Size Thresholds
+METRIC                TARGET RANGE                 ACTION WHEN EXCEEDED
+--------------------  ---------------------------  -------------------------------------------
+Function Length       5 - 20 lines                 Extract cohesive sub-functions
+Cyclomatic Complexity 1 - 5 branches               Replace conditionals with guard clauses or polymorphism
+Nesting Depth         1 - 2 levels max             Invert conditions and return early
+Function Parameters   0 - 2 arguments              Group related parameters into a typed struct/object

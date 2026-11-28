@@ -1,0 +1,155 @@
+==============================================================================
+JAVASCRIPT CHEAT SHEET
+==============================================================================
+
+Syntax & Operations
+-------------------
+
+### Variables & Primitive Types
+• const PI = 3.14159; - Declare a block-scoped constant binding that cannot be reassigned (preferred default).
+• let count = 0; - Declare a block-scoped mutable variable (never use legacy var).
+• const num = 42, big = 9007199254740991n; - Number (64-bit IEEE 754 float) and BigInt (arbitrary-precision integer).
+• const str = "Hello", isReady = true; - String (UTF-16 sequence) and Boolean (true or false).
+• let uninit = undefined, empty = null; - undefined (unassigned/missing value) vs. null (intentional empty object value).
+• const id = Symbol("id"); - Create a unique, immutable primitive identifier often used for non-colliding object keys.
+• typeof x - Return a string indicating the operand's primitive type ("number", "string", "boolean", "undefined", "object", "function").
+• Array.isArray(val) - Reliably check if a value is an Array (since typeof [] returns "object").
+
+### Strings & Template Literals
+• `Hello, ${name}! Total: $${price.toFixed(2)}` - Interpolate expressions and multiline text using backtick template literals.
+• s.trim(), s.trimStart(), s.trimEnd() - Remove leading and/or trailing whitespace.
+• s.toLowerCase(), s.toUpperCase() - Return a new string converted to lowercase or uppercase.
+• s.includes("sub"), s.startsWith("pre"), s.endsWith("suf") - Check substring presence, prefix, or suffix (returns boolean).
+• s.split(",") - Split a string into an array of substrings using a delimiter or RegExp.
+• ["a", "b", "c"].join("-") - Join all array elements into a single string with a separator.
+• s.replaceAll("old", "new") - Return a new string with all occurrences of a substring or global RegExp replaced.
+• s.slice(start, end) - Extract a section of a string from start (inclusive) to end (exclusive; supports negative indices).
+
+### Arrays & Iteration Methods
+• const items = [1, 2, 3]; - Create a dynamic, zero-indexed array.
+• items.push(4), items.pop() - Add to the end or remove and return the last element in place.
+• items.unshift(0), items.shift() - Add to the beginning or remove and return the first element in place.
+• items.map(x => x * 2) - Transform every element and return a brand-new array of the same length.
+• items.filter(x => x > 1) - Return a new array containing only elements that pass a predicate test.
+• items.reduce((acc, cur) => acc + cur, 0) - Accumulate array elements into a single value from left to right.
+• items.find(x => x.id === 5), items.findIndex(x => x.id === 5) - Return the first matching element (or undefined) and its index (or -1).
+• items.some(x => x > 10), items.every(x => x > 0) - Short-circuit check if at least one or all elements satisfy a condition.
+• [...items].sort((a, b) => a - b) - Sort a shallow copy numerically without mutating the original (or use items.toSorted()).
+
+### Objects, Destructuring & Spread
+• const user = { name: "Alice", age: 30, greet() { return this.name; } }; - Create an object literal with properties and shorthand methods.
+• const { name, age: userAge, role = "guest" } = user; - Extract object properties into variables with optional renaming and defaults.
+• const [first, second, ...rest] = [10, 20, 30, 40]; - Unpack array elements into variables using destructuring and rest syntax.
+• const clone = { ...user, age: 31 }; - Shallow-clone an object and override or add properties using spread syntax (...).
+• user?.profile?.email - Safely access deeply nested properties without throwing TypeError if null/undefined (optional chaining).
+• const port = envPort ?? 3000; - Return right-hand fallback only when left-hand side is null or undefined (nullish coalescing).
+• Object.keys(obj), Object.values(obj), Object.entries(obj) - Return arrays of an object's own enumerable keys, values, or [key, value] pairs.
+• Object.fromEntries(entries) - Transform an iterable of [key, value] pairs back into a plain object.
+
+### Map & Set Collections
+• const map = new Map([["a", 1], ["b", 2]]); - Create an ordered key-value collection allowing keys of any data type (including objects).
+• map.set("c", 3), map.get("a"), map.has("b"), map.delete("a") - Insert, retrieve, check existence, and remove Map entries in O(1) average time.
+• const unique = new Set([1, 2, 2, 3]); - Create an ordered collection of unique values (automatically deduplicates).
+• unique.add(4), unique.has(2), unique.delete(1) - Add, check membership, and remove Set values in O(1) average time.
+
+### Functions & Closures
+• function add(a, b = 0) { return a + b; } - Hoisted function declaration with default parameter values.
+• const multiply = (a, b) => a * b; - Concise arrow function with implicit return and lexical this binding.
+• function sum(...nums) { return nums.reduce((a, b) => a + b, 0); } - Gather arbitrary arguments into a true Array using rest parameters.
+• const makeCounter = () => { let n = 0; return () => ++n; }; - Create a closure encapsulating private lexical state across calls.
+
+### Control Flow & Error Handling
+• if (cond) { ... } else if (cond2) { ... } else { ... } - Execute conditional branches based on truthiness.
+• const status = isOk ? "Ready" : "Pending"; - Evaluate an inline ternary conditional expression.
+• switch (type) { case "A": ... break; default: ... break; } - Multi-way strict equality (===) match (always include break).
+• for (const item of iterable) { ... } - Iterate over values of arrays, strings, Maps, Sets, and generators.
+• for (const key in obj) { ... } - Iterate over enumerable string keys of an object (prefer Object.keys() for safety).
+• while (cond) { ... } / do { ... } while (cond); - Pre-test loop and post-test loop.
+• try { ... } catch (err) { ... } finally { ... } - Catch synchronous (or awaited) errors and run guaranteed cleanup in finally.
+• throw new Error("Invalid state"); - Instantiate and throw a structured Error object with stack trace.
+
+### Promises & Async/Await
+• const p = new Promise((resolve, reject) => { ... }); - Wrap an asynchronous callback operation in a Promise state machine.
+• async function loadData(url) { const res = await fetch(url); return res.json(); } - Write asynchronous code sequentially using async/await.
+• await Promise.all([p1, p2]); - Execute multiple Promises concurrently and fail fast if any single Promise rejects.
+• await Promise.allSettled([p1, p2]); - Wait for all Promises to finish and inspect each { status, value/reason } outcome.
+• await Promise.race([fetchData(), timeout(5000)]); - Settle as soon as the first Promise resolves or rejects.
+
+### Classes & Modules (ESM)
+• class User { #secret; constructor(name) { this.name = name; this.#secret = 123; } } - Define an ES6 class with private fields (#).
+• class Admin extends User { constructor(name) { super(name); } } - Inherit from a parent class and invoke parent constructor via super().
+• export const helper = () => {}; / export default App; - Export named or default bindings from an ES module.
+• import App, { helper as util } from "./app.js"; - Import default and named bindings into the current module scope.
+
+### JSON, Timers & Browser/Runtime APIs
+• JSON.stringify(obj, null, 2) / JSON.parse(jsonStr) - Serialize a JS value to a formatted JSON string or parse JSON back into an object.
+• const id = setTimeout(fn, 1000); clearTimeout(id); - Schedule a one-time callback after delay in milliseconds (or cancel it).
+• const id = setInterval(fn, 1000); clearInterval(id); - Schedule a recurring callback every N milliseconds (or cancel it).
+• const el = document.querySelector(".btn"); - Select the first matching DOM element using a CSS selector (browser).
+• el.addEventListener("click", (e) => { e.preventDefault(); ... }); - Attach an event listener to a DOM element cleanly (browser).
+• console.log(val), console.table(arr), console.error(err) - Output structured logs, tabular data, and error traces to the console.
+
+Reference
+-----------
+
+### Truthy vs. Falsy Values
+• Falsy - false, 0, -0, 0n, "", null, undefined, NaN
+• Truthy - true, "0", "false", [], {}, function() {}, any non-zero number, Infinity, new Date()
+
+### Equality & Type Coercion Rules
+• === / !== - Strict equality/inequality (checks both value AND type with no coercion; always prefer this)
+• == / != - Loose equality/inequality (performs implicit type coercion; avoid except for x == null)
+• Object.is(a, b) - SameValue equality (treats NaN === NaN as true and +0 vs -0 as distinct)
+
+### Essential Built-in Global Objects
+• Math - Math.floor(), Math.ceil(), Math.round(), Math.trunc(), Math.max(), Math.min(), Math.random()
+• Date / Intl - Date.now(), new Date().toISOString(), new Intl.DateTimeFormat(), new Intl.NumberFormat()
+• RegExp - /pattern/gi, regex.test(str), str.matchAll(regex)
+• Promise - Promise.resolve(), Promise.reject(), Promise.all(), Promise.allSettled(), Promise.any()
+• JSON - JSON.parse(), JSON.stringify(), structuredClone() (deep clone native objects/arrays/Maps/Sets)
+• URL / URLSearchParams - Parse and safely construct URLs and query strings without manual string concatenation
+
+Important Pitfalls & Best Practices
+-------------------------------------
+• Accidental Global Leaks - Assigning to an undeclared variable in non-strict mode creates a global; always use "use strict" or ES modules.
+• Floating-Point Precision - 0.1 + 0.2 === 0.30000000000000004; work in integer cents for currency or round with Number.EPSILON.
+• Losing `this` Binding - Passing an object method as a detached callback (e.g., setTimeout(obj.fn, 100)) loses `this`; wrap in an arrow function or .bind(obj).
+• Reference vs. Value Mutation - Objects and arrays are passed by reference value; mutating a parameter mutates the caller's object unless cloned first.
+• Unhandled Promise Rejections - Always wrap await calls in try/catch or attach .catch() handlers to prevent crashing Node.js or silent failures.
+
+### Array Mutation vs. Non-Mutating Equivalents
+OPERATION         MUTATES ORIGINAL           NON-MUTATING ALTERNATIVE
+----------------  -------------------------  -------------------------------------------
+Sort elements     arr.sort((a, b) => a - b)  arr.toSorted((a, b) => a - b) or [...arr].sort()
+Reverse order     arr.reverse()              arr.toReversed() or [...arr].reverse()
+Insert / Remove   arr.splice(idx, del, add)  arr.toSpliced(idx, del, add) or arr.slice()
+Replace index     arr[idx] = newVal          arr.with(idx, newVal)
+Append item       arr.push(item)             [...arr, item]
+
+### Variable Declaration Scoping Breakdown
+KEYWORD   SCOPE      REASSIGNABLE  REDECLARABLE  HOISTING BEHAVIOR
+--------  ---------  ------------  ------------  -------------------------------------------
+const     Block      No            No            Hoisted into Temporal Dead Zone (ReferenceError before init)
+let       Block      Yes           No            Hoisted into Temporal Dead Zone (ReferenceError before init)
+var       Function   Yes           Yes           Hoisted and initialized to undefined (legacy; avoid)
+
+### Event Loop Execution Order
+PRIORITY  QUEUE TYPE        EXAMPLES
+--------  ----------------  -------------------------------------------
+1         Call Stack        Synchronous top-level statements and active function frames
+2         Microtask Queue   Promise.then/catch/finally, await continuations, queueMicrotask()
+3         Macrotask Queue   setTimeout, setInterval, I/O callbacks, UI click/input events
+
+### Operator Precedence (Highest to Lowest)
+PRECEDENCE  OPERATORS                   DESCRIPTION
+----------  --------------------------  -------------------------------------------
+1           (), ., ?., [], new          Grouping, member access, optional chaining, computed access, instantiation
+2           ++, --, !, ~, typeof, await Unary postfix/prefix, logical/bitwise NOT, typeof, await
+3           **                          Exponentiation (right-to-left)
+4           *, /, %                     Multiplication, division, remainder
+5           +, -                        Addition, subtraction, string concatenation
+6           <, <=, >, >=, in, instanceof Relational comparisons
+7           ===, !==, ==, !=            Strict and loose equality
+8           &&                          Logical AND (short-circuit)
+9           ||, ??                      Logical OR and nullish coalescing (short-circuit)
+10          ?:, =, +=, -=, =>           Ternary conditional, assignments, arrow function (lowest)

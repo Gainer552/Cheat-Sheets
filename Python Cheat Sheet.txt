@@ -1,0 +1,165 @@
+==============================================================================
+PYTHON CHEAT SHEET
+==============================================================================
+
+Syntax & Operations
+-------------------
+
+### Variables & Basic Types
+• x = 42 - Assign an integer (int) using dynamic typing.
+• pi = 3.14159 - Assign a floating-point number (float).
+• name = "Alice" - Assign a string (str) using single or double quotes.
+• is_active = True - Assign a boolean value (True or False).
+• nothing = None - Assign the null/absence-of-value singleton (NoneType).
+• type(x) - Return the runtime data type of an object.
+• isinstance(x, (int, float)) - Check if an object is an instance of a type or tuple of types.
+• int("42"), float("3.14"), str(100), bool(1) - Explicitly cast values between core built-in types.
+
+### Strings & Formatting
+• f"Hello, {name}! Total: {price:.2f}" - Format variables and expressions directly inside a string (f-string).
+• s.strip(), s.lstrip(), s.rstrip() - Remove leading/trailing whitespace or specified characters.
+• s.lower(), s.upper(), s.title() - Convert string case.
+• s.split(",") - Split a string into a list of substrings using a delimiter.
+• ",".join(["a", "b", "c"]) - Join an iterable of strings using a separator string.
+• s.replace("old", "new") - Return a copy with all occurrences of a substring replaced.
+• s.startswith("pre"), s.endswith("suf") - Check string prefixes or suffixes (returns bool).
+• s[start:stop:step] - Slice sequences/strings from start (inclusive) to stop (exclusive) by step.
+
+### Lists & Tuples
+• items = [1, 2, 3] - Create a mutable, ordered list.
+• items.append(4) - Add a single element to the end of a list in place.
+• items.extend([5, 6]) - Append all elements from another iterable to the list in place.
+• items.insert(0, "first") - Insert an item at a specific index.
+• items.pop() - Remove and return the last item (or item at optional index).
+• items.remove(val) - Remove the first occurrence of a value (raises ValueError if missing).
+• sorted(items, key=len, reverse=True) - Return a new sorted list without mutating the original.
+• coords = (10, 20) - Create an immutable, ordered tuple (use (10,) for a 1-element tuple).
+• a, b, *rest = [1, 2, 3, 4] - Unpack sequence elements into variables using starred unpacking.
+
+### Dictionaries & Sets
+• user = {"name": "Alice", "age": 30} - Create a mutable key-value mapping (dict).
+• user.get("role", "guest") - Safely retrieve a key's value with a fallback default if missing.
+• user.setdefault("tags", []).append("dev") - Get existing key value, or insert default and return it.
+• user.update({"age": 31, "active": True}) - Merge key-value pairs from another dict or iterable.
+• user.keys(), user.values(), user.items() - Return dynamic views of keys, values, or (key, value) tuples.
+• tags = {"python", "code"} - Create an unordered collection of unique hashable elements (set).
+• tags.add("clean"), tags.discard("old") - Add an element or remove one safely without raising KeyError.
+• set_a | set_b, set_a & set_b, set_a - set_b - Compute union, intersection, and difference between two sets.
+
+### Control Flow & Iteration
+• if x > 0: ... elif x == 0: ... else: ... - Execute conditional branches based on truthiness.
+• res = "Yes" if flag else "No" - Evaluate an inline conditional (ternary) expression.
+• for item in iterable: - Iterate directly over elements of any iterable object.
+• for i, val in enumerate(items, start=0): - Loop over items alongside their zero-based (or custom) index.
+• for a, b in zip(list1, list2): - Iterate over multiple iterables in parallel pairs/tuples.
+• while condition: - Repeat a block while condition evaluates to True.
+• break / continue - Exit the innermost loop immediately (break) or skip to next iteration (continue).
+• match status: case 200: ... case _: ... - Structural pattern matching against values, sequences, or mappings (Python 3.10+).
+
+### Comprehensions & Generators
+• [x * 2 for x in nums if x > 0] - Build a list using a concise list comprehension with optional filter.
+• {k: v for k, v in pairs} - Build a dictionary using a dict comprehension.
+• {x.lower() for x in words} - Build a deduplicated set using a set comprehension.
+• (x * 2 for x in nums) - Create a lazy, memory-efficient generator expression.
+• yield value - Pause a generator function and emit a value one item at a time on demand.
+• any(x > 10 for x in nums), all(x > 0 for x in nums) - Short-circuit check if any or all elements satisfy a condition.
+
+### Functions & Lambdas
+• def greet(name: str, greeting: str = "Hi") -> str: - Define a function with default parameters and type hints.
+• def func(*args, **kwargs): - Accept arbitrary positional arguments (tuple) and keyword arguments (dict).
+• lambda x: x[1] - Define a small anonymous single-expression function (commonly used as a sort key).
+• @decorator - Wrap a function or class to extend its behavior without modifying its source code.
+• nonlocal x / global x - Rebind a variable in an enclosing function scope or module global scope.
+
+### Error Handling & Context Managers
+• try: ... except ValueError as e: ... - Catch and handle specific exception types cleanly.
+• else: ... finally: ... - Run else if no exception occurred; always run finally for cleanup.
+• raise ValueError("Invalid input") - Explicitly raise an exception with a descriptive message.
+• with open("file.txt", "r", encoding="utf-8") as f: - Use a context manager to guarantee deterministic resource cleanup.
+
+### Object-Oriented Programming (OOP)
+• class User: - Define a new class blueprint.
+• def __init__(self, name: str): - Initialize instance attributes when a new object is constructed.
+• @dataclass - Auto-generate __init__, __repr__, and __eq__ for data-holding classes (from dataclasses import dataclass).
+• @property - Expose a method as a read-only (or getter/setter) attribute.
+• @classmethod / @staticmethod - Define a method bound to the class (cls) or a utility function with no instance/class binding.
+• super().__init__() - Call a method from the parent/base class in an inheritance hierarchy.
+
+### Modules, Files & Environment
+• import math / from pathlib import Path - Import entire modules or specific objects into the current namespace.
+• if __name__ == "__main__": - Guard script entry-point code so it only runs when executed directly, not when imported.
+• Path("dir") / "file.txt" - Join filesystem paths cross-platform using pathlib.Path objects.
+• path.read_text(encoding="utf-8") / path.write_text("hi") - Read or write entire text files cleanly in one call.
+• python -m venv .venv - Create an isolated virtual environment for project dependencies.
+• pip install -r requirements.txt - Install pinned third-party packages into the active environment.
+
+Reference
+-----------
+
+### Truthy vs. Falsy Values
+• Falsy - False, None, 0, 0.0, 0j, "", [], (), {}, set(), range(0)
+• Truthy - True, any non-zero number, any non-empty string/collection, custom objects (by default)
+
+### Common Magic (Dunder) Methods
+• __init__(self, ...) - Object initializer called after instance creation
+• __str__(self) - Human-readable string representation (used by print() and str())
+• __repr__(self) - Unambiguous developer representation (used in REPL and debugging)
+• __len__(self) - Returns length when len(obj) is called
+• __eq__(self, other) - Defines equality comparison behavior for ==
+• __enter__ / __exit__ - Enables object usage inside a with context manager block
+
+### Essential Standard Library Modules
+• pathlib - Modern object-oriented filesystem paths and file I/O
+• json - Serialize and deserialize JSON strings and files (json.loads, json.dumps)
+• datetime - Dates, times, timestamps, and time deltas
+• collections - Specialized containers (defaultdict, Counter, deque, namedtuple)
+• itertools - Fast, memory-efficient combinatoric and infinite iterators
+• functools - Higher-order utilities (lru_cache, partial, wraps)
+• os / sys - Operating system interfaces, environment variables, and interpreter arguments
+• re - Regular expression pattern matching and substitution
+• unittest / pytest - Built-in and standard testing frameworks for assertions and fixtures
+
+Important Idioms
+----------------
+• EAFP (Easier to Ask Forgiveness than Permission) - Prefer try/except blocks over pre-checking with if/hasattr/os.path.exists.
+• Duck Typing - Focus on whether an object supports the required methods/behavior rather than checking its explicit class type.
+• List/Dict Unpacking - Use [*a, *b] and {**dict1, **dict2} (or dict1 | dict2) to cleanly merge collections.
+• Mutable Default Trap - Never use def f(items=[]):; always use def f(items=None): items = [] if items is None else items.
+
+### Data Structure Selection Guide
+STRUCTURE   MUTABLE  ORDERED  DUPLICATES  LOOKUP SPEED   BEST USE CASE
+----------  -------  -------  ----------  -------------  -------------------------------------------
+list        Yes      Yes      Yes         O(n)           Ordered sequences, stacks, dynamic arrays
+tuple       No       Yes      Yes         O(n)           Fixed records, dict keys, returning multiple values
+dict        Yes      Yes*     Keys: No    O(1)           Key-value lookups, structured mappings (*3.7+)
+set         Yes      No       No          O(1)           Membership testing, deduplication, set math
+
+### String & Sequence Slicing Breakdown
+EXPRESSION     RESULT (for s = "PYTHON")   DESCRIPTION
+-------------  --------------------------  -------------------------------------------
+s[0] / s[-1]   "P" / "N"                   First element / last element via negative index
+s[1:4]         "YTH"                       Index 1 up to (excluding) index 4
+s[:3] / s[3:]  "PYT" / "HON"               First 3 elements / everything from index 3 onward
+s[::2]         "PTO"                       Every 2nd element across the entire sequence
+s[::-1]        "NOHTYP"                    Reversed copy of the sequence
+
+### File Open Modes
+MODE   DESCRIPTION
+-----  ----------------------------------------------------
+"r"    Read text (default; raises FileNotFoundError if missing)
+"w"    Write text (creates new file or truncates existing file)
+"a"    Append text (creates new file or writes to end of existing file)
+"x"    Exclusive creation (fails with FileExistsError if file already exists)
+"rb"   Read raw binary bytes (use "wb" for writing binary bytes)
+
+### Operator Precedence (Highest to Lowest)
+PRECEDENCE  OPERATORS                   DESCRIPTION
+----------  --------------------------  -------------------------------------------
+1           ()                          Parentheses / grouping
+2           **                          Exponentiation (right-to-left)
+3           +x, -x, ~x                  Unary plus, minus, bitwise NOT
+4           *, /, //, %                 Multiplication, division, floor division, modulo
+5           +, -                        Addition, subtraction
+6           ==, !=, <, <=, >, >=        Comparisons
+7           is, is not, in, not in      Identity and membership tests
+8           not, and, or                Logical boolean operators (lowest)

@@ -1,0 +1,108 @@
+==============================================================================
+SOFTWARE QUALITY ASSURANCE CHEAT SHEET
+==============================================================================
+
+Testing Tasks & Techniques
+--------------------------
+
+### Test Planning & Design
+• Requirement Analysis - Review user stories, PRDs, and acceptance criteria to identify testable conditions and ambiguity. Tip: Question edge cases before a single line of code is written.
+• Test Plan Creation - Define testing scope, objectives, resources, schedule, environments, and entry/exit criteria. Tip: Keep test plans living and concise so teams actually read and update them.
+• Test Case Writing - Document step-by-step inputs, preconditions, actions, and expected results for repeatable verification. Tip: Write atomic test cases that verify one specific behavior per test.
+• Equivalence Partitioning - Divide input data into valid and invalid partitions where all values in a group behave identically. Tip: Pick one representative value from each partition to avoid redundant test runs.
+• Boundary Value Analysis (BVA) - Test values right at, just below, and just above input limits (min, min-1, min+1, max-1, max, max+1). Tip: Off-by-one bugs cluster heavily at boundaries; prioritize these over middle values.
+• Decision Table Testing - Map complex combinations of business rules/conditions to their resulting system actions in a matrix. Tip: Use decision tables whenever multiple checkboxes, roles, or discounts interact.
+• State Transition Testing - Verify how the system moves between states based on valid and invalid events/triggers. Tip: Draw a quick state diagram to spot forbidden transitions (e.g., cancelled order to shipped).
+• Exploratory Testing - Simultaneously learn, design, and execute unscripted tests using time-boxed charters. Tip: Follow your intuition around complex UI workflows, rapid clicks, and interrupted actions.
+
+### Functional Testing
+• Smoke Testing - Run a shallow, fast suite of core workflows on a new build to verify basic stability. Tip: Automate smoke tests in CI/CD to reject broken builds immediately.
+• Sanity Testing - Perform targeted checks on specific functionality after minor bug fixes or small changes. Tip: Use sanity checks to verify a fix works before running a full regression pass.
+• Unit Testing - Verify individual functions, methods, or classes in isolation using mocks and stubs. Tip: Keep unit tests fast (milliseconds) and deterministic with zero external network calls.
+• Integration Testing - Test data flow and contracts between combined modules, microservices, or third-party APIs. Tip: Focus on schema mismatches, timeout handling, and serialization errors.
+• System Testing - Validate the complete, integrated application end-to-end against all functional requirements. Tip: Run system tests in a staging environment that mirrors production architecture.
+• Regression Testing - Re-execute existing test suites after code changes to ensure new features did not break old ones. Tip: Continuously prune flaky or obsolete tests so regression suites stay trustworthy.
+• User Acceptance Testing (UAT) - Validate real-world business workflows with stakeholders or end users prior to release. Tip: Provide realistic scenarios rather than rigid step-by-step scripts during UAT.
+
+### Non-Functional Testing
+• Performance & Load Testing - Measure response times, throughput, and resource usage under expected concurrent user loads. Tip: Establish baseline metrics early so you can detect gradual performance degradation.
+• Stress Testing - Push the system beyond normal operational capacity to find its breaking point and recovery behavior. Tip: Verify that the application fails gracefully rather than corrupting database state.
+• Spike & Soak Testing - Test sudden traffic surges (spike) and sustained moderate load over many hours (soak). Tip: Soak testing is the best way to uncover subtle memory leaks and connection pool exhaustion.
+• Security & Vulnerability Testing - Probe authentication, authorization, input sanitization, and encryption for exploitable flaws. Tip: Always test Horizontal/Vertical Privilege Escalation (IDOR) and XSS/SQL injection vectors.
+• Accessibility Testing (a11y) - Verify usability for people with disabilities against WCAG standards using screen readers and keyboard navigation. Tip: Unplug your mouse and try completing core workflows using only Tab, Enter, and Esc.
+• Compatibility & Cross-Browser Testing - Validate layout, styling, and behavior across target browsers, OS versions, and viewports. Tip: Use analytics data to prioritize the top browser/device combinations your users actually use.
+• Localization & Internationalization (L10n/i18n) - Verify date formats, currencies, time zones, character encodings, and translated text layouts. Tip: Test with long German strings and RTL (Right-to-Left) languages to catch UI overflow.
+
+### API & Database Testing
+• Contract & Schema Validation - Verify HTTP status codes, headers, JSON/XML payload structures, and data types against OpenAPI/Swagger specs. Tip: Test missing required fields, unexpected nulls, and extra properties.
+• Negative API Testing - Send malformed payloads, expired tokens, wrong HTTP methods, and rate-limit bursts to endpoints. Tip: Ensure 4xx errors return safe, helpful messages without leaking stack traces.
+• Idempotency Verification - Send identical mutating requests (e.g., POST/PUT/DELETE) multiple times to verify duplicate records are not created. Tip: Crucial for payment processing, form submissions, and retry logic.
+• Data Integrity & CRUD Verification - Query the database directly after UI/API actions to confirm accurate persistence, constraints, and rollbacks. Tip: Never trust a "200 OK" UI toast alone—verify the actual database row changed.
+
+### Defect Management & Triage
+• Bug Reproduction & Isolation - Narrow down intermittent failures to the minimal, deterministic sequence of steps required to trigger them. Tip: Clear browser cache, inspect network HAR logs, and check console errors during reproduction.
+• Bug Report Writing - Document clear title, environment details, steps to reproduce, actual vs. expected results, and visual evidence. Tip: Attach screenshots with annotations, short screen recordings, and correlation/request IDs.
+• Severity vs. Priority Triage - Assess technical impact on the system (Severity) separately from business urgency to fix (Priority). Tip: A typo on the homepage is Low Severity / High Priority; a rare admin crash is High Severity / Low Priority.
+• Root Cause Verification - Confirm that a developer's fix addresses the underlying cause rather than masking symptoms. Tip: Re-test both the exact reproduction steps and adjacent workflows around the changed code.
+
+### Test Automation & CI/CD
+• Page Object Model (POM) Design - Encapsulate UI locators and page interactions into reusable classes separate from test assertions. Tip: Prefer resilient user-facing locators (role, label, test-id) over brittle XPath or CSS chains.
+• Test Data Management - Generate isolated, deterministic test data via APIs or factories before each test and clean up afterward. Tip: Never share mutable test accounts across parallel test workers.
+• Flaky Test Quarantine - Identify tests that pass/fail intermittently without code changes, isolate them, and fix root timing/state issues. Tip: Replace hardcoded sleep() calls with explicit conditional waits for network or DOM states.
+• CI/CD Quality Gates - Configure automated unit, integration, and smoke tests to block pull request merges or deployments on failure. Tip: Keep PR-blocking test pipelines under 10 minutes to preserve developer velocity.
+
+Reference
+-----------
+
+### Testing Pyramid Layers
+• Unit Tests - Base layer (70%); fast, isolated, code-level logic verification
+• Integration / API Tests - Middle layer (20%); service contracts, DB, and component interaction
+• End-to-End (E2E) UI Tests - Top layer (10%); full user journeys through the browser/client
+
+### Defect Severity Levels
+• S1 (Critical) - System crash, data loss, security breach, or complete blocker with no workaround
+• S2 (Major) - Core feature broken or severely degraded; difficult workaround exists
+• S3 (Minor) - Non-critical feature flaw or unexpected behavior with an easy workaround
+• S4 (Trivial) - Cosmetic UI misalignment, typo, or minor polish issue with zero functional impact
+
+### Defect Priority Levels
+• P1 (Urgent) - Must be fixed immediately; blocks release or halts ongoing testing
+• P2 (High) - Must be fixed before the current release ships
+• P3 (Medium) - Should be fixed in an upcoming sprint or patch release
+• P4 (Low) - Fix if time permits; cosmetic or low-impact edge case
+
+Important Artifacts
+-------------------
+• Test Plan - Master scope, strategy, risks, environments, and release exit criteria.
+• Traceability Matrix (RTM) - Table mapping every business requirement to its corresponding test cases and defects.
+• Bug Report / Ticket - Standardized record of defect steps, logs, severity, priority, and environment state.
+• Test Summary Report - Release sign-off document detailing test coverage, pass/fail metrics, and known risks.
+
+### Bug Report Entry Breakdown
+ID       SEV  PRI  COMPONENT   SUMMARY                                      STATUS
+-------  ---  ---  ----------  -------------------------------------------  -----------
+BUG-402  S2   P1   Checkout    Promo code applies twice on page refresh     In Progress
+
+### HTTP Status Code Conventions (API Testing)
+CODE     CATEGORY      DESCRIPTION
+-------  ------------  ----------------------------------------------------
+200-299  Success       200 OK, 201 Created, 204 No Content
+400-499  Client Error  400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 422 Unprocessable
+500-599  Server Error  500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Timeout
+
+### Boundary Value Analysis (BVA) Example (Valid Range: 1 to 100)
+PARTITION       TEST VALUE   EXPECTED RESULT   RATIONALE
+--------------  -----------  ----------------  -----------------------------------
+Invalid Low     0            Reject (Error)    Just below minimum boundary (min-1)
+Valid Min       1            Accept (Success)  Exact lower boundary (min)
+Valid Nominal   50           Accept (Success)  Representative middle partition
+Valid Max       100          Accept (Success)  Exact upper boundary (max)
+Invalid High    101          Reject (Error)    Just above maximum boundary (max+1)
+
+### Common Web Security & Input Vectors
+VECTOR              TARGET FIELD        PAYLOAD EXAMPLE
+------------------  ------------------  -----------------------------------
+SQL Injection       Login / Search      ' OR '1'='1' --
+Cross-Site (XSS)    Comments / Profile  <script>alert(1)</script>
+Path Traversal      File Download/Path  ../../../../etc/passwd
+Boundary Overflow   Text / Numeric Box  10,000+ characters or Int64.MaxValue

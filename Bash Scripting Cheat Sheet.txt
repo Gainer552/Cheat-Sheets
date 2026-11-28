@@ -1,0 +1,149 @@
+==============================================================================
+BASH SCRIPTING CHEAT SHEET
+==============================================================================
+
+Syntax & Operations
+-------------------
+
+### Script Header & Execution
+• #!/usr/bin/env bash - Portable shebang line locating Bash via the user's PATH environment.
+• set -euo pipefail - Strict mode: exit on error (-e), error on unset vars (-u), catch pipeline failures (-o pipefail).
+• chmod +x script.sh && ./script.sh - Make script executable and run it directly in a subshell.
+• bash -x script.sh - Execute script with debug tracing enabled (prints every expanded command before running).
+• source script.sh / . script.sh - Execute commands in the current shell environment without spawning a subshell.
+• shellcheck script.sh - Static analysis linter to catch quoting bugs, portability issues, and syntax pitfalls.
+
+### Variables & Quoting
+• name="Alice" - Assign a string variable (NEVER put spaces around the = sign).
+• readonly MAX_RETRIES=3 - Declare an immutable constant variable that cannot be unset or modified.
+• local temp_var="value" - Restrict variable scope strictly to the enclosing function and its children.
+• export API_KEY="secret" - Export a variable to the environment of all child processes.
+• "$var" vs. '$var' - Double quotes expand variables/commands while preserving spaces; single quotes treat everything literally.
+• output=$(command arg1 arg2) - Capture standard output of a command into a variable using modern command substitution.
+• unset var_name - Remove a variable or function from the current shell environment.
+
+### Parameter Expansion & String Manipulation
+• "${var:-default}" - Use default value if var is unset or empty (does not assign to var).
+• "${var:=default}" - Assign default value to var if unset or empty, then expand to it.
+• "${var:?Error: var missing}" - Print error message to stderr and exit immediately if var is unset or empty.
+• "${#str}" - Return the character length of string variable str.
+• "${str:offset:length}" - Extract a substring starting at zero-based offset for length characters.
+• "${str/old/new}" / "${str//old/new}" - Replace first occurrence (/) or all occurrences (//) of a pattern.
+• "${file#*/}" / "${file##*/}" - Strip shortest (#) or longest (##) matching prefix (##*/ extracts filename).
+• "${file%.*}" / "${file%%.*}" - Strip shortest (%) or longest (%%) matching suffix (%.* strips file extension).
+• "${str,,}" / "${str^^}" - Convert string to all lowercase (,,) or all uppercase (^^) in Bash 4+.
+
+### Arrays & Associative Arrays
+• arr=("one" "two" "three") - Declare an indexed array (elements separated by whitespace, NOT commas).
+• "${arr[0]}", "${arr[-1]}" - Access the first element or last element (Bash 4.3+) of an array.
+• "${arr[@]}" - Expand all array elements as separate quoted words (safe for elements with spaces).
+• "${#arr[@]}" - Return the total number of elements in the array.
+• arr+=("four") - Append one or more elements to the end of an existing array.
+• declare -A map=([host]="localhost" [port]="8080") - Declare an associative array (key-value dictionary; requires Bash 4+).
+• "${map[host]}", "${!map[@]}" - Access value by key and expand all keys in an associative array.
+
+### Conditionals & Test Operators
+• if [[ -f "$file" && -r "$file" ]]; then ... elif ... else ... fi - Modern conditional block using [[ ]] (supports &&, ||, regex, no word splitting).
+• [[ "$str" == pattern* ]] - Pattern glob matching inside [[ ]] (keep right-hand pattern unquoted for globbing).
+• [[ "$str" =~ ^[0-9]+$ ]] - Extended regular expression matching inside [[ ]] (matches stored in BASH_REMATCH).
+• (( count > 10 && count % 2 == 0 )) - Arithmetic evaluation context supporting standard C-style math comparisons.
+• case "$opt" in start) ... ;; stop|restart) ... ;; *) ... ;; esac - Multi-branch pattern matching statement.
+• cmd1 && cmd2 || cmd3 - Short-circuit execution: run cmd2 if cmd1 succeeds (exit 0); run cmd3 on failure.
+
+### Loops & Iteration
+• for item in "${items[@]}"; do ... done - Iterate safely over every element in an array.
+• for file in *.txt; do [[ -e "$file" ]] || continue; ... done - Iterate over globbed files safely (guards against literal "*.txt" if no match).
+• for (( i = 0; i < 10; i++ )); do ... done - C-style arithmetic counter loop.
+• while IFS= read -r line; do ... done < "$file" - Read a file line-by-line safely without mangling backslashes or whitespace.
+• while true; do ... sleep 1; done - Infinite loop (exit with break or skip iteration with continue).
+
+### Functions & Arguments
+• greet() { local name="$1"; echo "Hello, $name"; } - Define a function accepting positional arguments ($1, $2, ...).
+• "$@" vs. "$*" - Expand all positional parameters as separate quoted strings ("$@") vs. a single joined string ("$*").
+• $# - Total number of positional arguments passed to the script or current function.
+• return 0 / return 1 - Exit a function with a numeric status code (0 = success, 1-255 = failure; use echo for string output).
+• shift / shift 2 - Discard $1 (or first N arguments) and shift remaining positional arguments down.
+
+### Input/Output Redirection & Pipes
+• cmd > file.txt / cmd >> file.txt - Redirect stdout to overwrite (>) or append to (>>) a file.
+• cmd 2> err.log / cmd > out.log 2>&1 - Redirect stderr alone (2>) or merge stderr into stdout (2>&1).
+• cmd &> all.log - Shorthand in Bash to redirect both stdout and stderr to a file.
+• cmd < input.txt - Feed contents of a file into a command's standard input (stdin).
+• cmd1 | cmd2 - Pipe stdout of cmd1 directly into stdin of cmd2.
+• cat << 'EOF' > config.txt ... EOF - Here-document (single-quoting 'EOF' disables variable expansion inside the block).
+• grep "error" <<< "$log_text" - Here-string: pass a string variable directly into a command's stdin.
+• diff <(cmd1) <(cmd2) - Process substitution: treat command output as a temporary readable file descriptor.
+
+### Traps, Signals & Job Control
+• trap 'rm -rf "$tmp_dir"' EXIT - Register a cleanup command that always runs when the script exits (normal or error).
+• trap 'echo "Interrupted"; exit 130' INT TERM - Catch Ctrl+C (SIGINT) and termination signals (SIGTERM) for graceful shutdown.
+• mktemp -d / mktemp - Safely create a unique temporary directory or file inside /tmp.
+• cmd &; pid=$!; wait "$pid" - Run a command asynchronously in the background, capture its PID, and wait for completion.
+
+Reference
+-----------
+
+### Common Test Operators ([[ ... ]])
+• -e "$path" - True if file or directory exists
+• -f "$path" - True if path exists and is a regular file
+• -d "$path" - True if path exists and is a directory
+• -L "$path" - True if path exists and is a symbolic link
+• -r / -w / -x "$path" - True if path is readable / writable / executable by current user
+• -s "$path" - True if file exists and is non-empty (size > 0 bytes)
+• -z "$str" / -n "$str" - True if string is empty (length 0) / non-empty (length > 0)
+• == / != - String equality / inequality (or glob match if RHS is unquoted inside [[ ]])
+• -eq / -ne / -lt / -le / -gt / -ge - Integer arithmetic comparisons (equal, not equal, less, less/equal, greater, greater/equal)
+
+### Special Built-in Variables
+• $0 - Name or path of the executing script
+• $1 .. $9, ${10} - Positional arguments passed to script or function
+• $# - Count of positional arguments
+• $@ - All positional arguments as individual words (always quote as "$@")
+• $? - Exit status code of the most recently executed foreground command
+• $$ - Process ID (PID) of the current shell
+• $! - Process ID (PID) of the most recently started background job
+• $LINENO / $FUNCNAME - Current line number and active function name (useful for error logging)
+
+### Standard Exit Status Codes
+• 0 - Success (command completed without errors)
+• 1 - General catch-all error
+• 2 - Misuse of shell builtins or invalid CLI arguments
+• 126 - Command found but not executable (permission denied)
+• 127 - Command not found (check $PATH or spelling)
+• 130 - Script terminated by Ctrl+C (128 + SIGINT 2)
+• 137 - Process killed forcefully by SIGKILL (128 + SIGKILL 9)
+
+Important Pitfalls & Best Practices
+-------------------------------------
+• Unquoted Variables - Leaving $var unquoted triggers word splitting and glob expansion on spaces/wildcards; always quote "$var".
+• Parsing `ls` Output - Never loop over `for f in $(ls)`; filenames with spaces or newlines break; use globs (`for f in *`) instead.
+• Spaces in Assignments - Writing `x = 5` runs command `x` with args `=` and `5`; always write `x=5`.
+• Subshell Variable Loss - Variables modified inside a pipeline (`cmd | while read ...`) run in a subshell and vanish afterward; use process substitution (`< <(cmd)`).
+• Single Bracket `[` vs. `[[` - Legacy `[` fails on empty unquoted strings and requires escaping `<` or `(`; always prefer `[[ ... ]]` in Bash.
+
+### Redirection Operators Summary
+OPERATOR        STREAM AFFECTED          BEHAVIOR
+--------------  -----------------------  -------------------------------------------
+> file          stdout (fd 1)            Truncate and write stdout to file
+>> file         stdout (fd 1)            Append stdout to end of file
+2> file         stderr (fd 2)            Truncate and write stderr to file
+&> file         stdout + stderr          Truncate and write both streams to file
+2>&1            stderr -> stdout         Redirect stderr to wherever stdout currently points
+>/dev/null 2>&1 stdout + stderr          Silence all normal and error output completely
+
+### Parameter Expansion Quick Reference
+EXPRESSION         RESULT WHEN var="hello.tar.gz"   DESCRIPTION
+-----------------  -------------------------------  -------------------------------------------
+${var#*.}          tar.gz                           Remove shortest match of *. from front
+${var##*.}         gz                               Remove longest match of *. from front
+${var%.*}          hello.tar                        Remove shortest match of .* from back
+${var%%.*}         hello                            Remove longest match of .* from back
+${var/tar/zip}     hello.zip.gz                     Replace first match of pattern
+${#var}            12                               Length of variable value in characters
+
+### getopts CLI Flag Parsing Pattern
+COMPONENT       SYNTAX                              PURPOSE
+--------------  ----------------------------------  -------------------------------------------
+Option String   while getopts "hf:v" opt; do        f: expects an argument ($OPTARG); h and v are boolean flags
+Case Dispatch   case "$opt" in f) file="$OPTARG";;  Handle each parsed short flag cleanly
+Shift Options   shift $((OPTIND - 1))               Remove parsed flags so $1 points to first positional arg

@@ -1,0 +1,148 @@
+==============================================================================
+POWERSHELL SCRIPTING CHEAT SHEET
+==============================================================================
+
+Syntax & Operations
+-------------------
+
+### Script Header & Execution
+• #Requires -Version 7.0 - Enforce minimum PowerShell engine version (or #Requires -RunAsAdministrator) before script execution.
+• Set-StrictMode -Version Latest - Strict mode: throw errors on uninitialized variables, nonexistent properties, and invalid function syntax.
+• $ErrorActionPreference = 'Stop' - Configure script-wide behavior to treat non-terminating errors as terminating exceptions.
+• Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser - Allow local scripts and signed remote scripts to run for the current user.
+• .\script.ps1 - Run a script in the current directory (explicit path prefix .\ is required for security).
+• . .\script.ps1 - Dot-source a script to run it in the current scope, retaining its functions and variables.
+• Invoke-ScriptAnalyzer -Path .\script.ps1 - Run PSScriptAnalyzer static linter to catch style, security, and syntax pitfalls.
+
+### Variables, Types & Quoting
+• $name = "Alice" - Assign a string variable using dynamic typing (prefix all variables with $).
+• [int]$count = 42; [double]$pi = 3.14; [bool]$flag = $true - Enforce strong static type constraints on variables.
+• Set-Variable -Name "MAX_RETRIES" -Value 3 -Option Constant - Declare a read-only constant variable that cannot be changed or removed.
+• $env:PATH / $env:API_KEY = "secret" - Read or set environment variables accessible to PowerShell and child processes.
+• "$name is $count" vs. '$name is $count' - Double quotes expand variables and subexpressions; single quotes treat everything literally.
+• "Total items: $($items.Count)" - Use subexpression operator $() inside double quotes to evaluate properties or commands.
+• @" ... "@ / @' ... '@ - Multiline here-strings (double-quoted expands variables; single-quoted is completely literal).
+• Remove-Variable -Name "tempVar" - Remove a variable from the current scope.
+
+### Strings & Formatting
+• "Hello, {0}! Total: {1:N2}" -f $name, $price - Format values using .NET composite format strings (-f operator).
+• $str.Trim(), $str.TrimStart(), $str.TrimEnd() - Remove leading and/or trailing whitespace or specified characters.
+• $str.ToLower(), $str.ToUpper() - Return a new string converted to lowercase or uppercase.
+• $str.Contains("sub"), $str.StartsWith("pre"), $str.EndsWith("suf") - Check substring presence, prefix, or suffix (returns boolean).
+• $str -split "," / $arr -join "-" - Split a string into an array using regex delimiter or join array elements with a separator.
+• $str -replace "old", "new" - Replace substrings using regular expressions (case-insensitive by default; use -creplace for case-sensitive).
+• $str.Substring($startIndex, $length) - Extract a substring starting at zero-based index for a specific character length.
+
+### Arrays, ArrayLists & Hashtables
+• $arr = @("one", "two", "three") - Create a standard fixed-size array (guarantees array type even for 0 or 1 item).
+• $arr[0], $arr[-1] - Access the first element or last element of an array using zero-based or negative indexing.
+• $arr.Count - Return the total number of elements in an array or collection.
+• $list = [System.Collections.Generic.List[string]]::new(); $list.Add("four") - Use generic List<T> for fast, mutable dynamic arrays (avoids slow += array copying).
+• $hash = @{ Host = "localhost"; Port = 8080 } - Create a key-value hashtable dictionary (case-insensitive keys by default).
+• $ordered = [ordered]@{ First = 1; Second = 2 } - Create an ordered dictionary that preserves key insertion order.
+• $hash["Host"], $hash.Port, $hash.ContainsKey("Port") - Access values via bracket or dot notation and check key existence.
+• $hash.Add("Env", "Prod"); $hash.Remove("Port") - Insert a new key-value pair or remove an existing key from a hashtable.
+
+### Objects & The Object Pipeline
+• Get-Process | Where-Object { $_.CPU -gt 10 } - Filter live .NET objects flowing through the pipeline using $_ (or $PSItem).
+• Get-ChildItem | Select-Object Name, Length, LastWriteTime - Project specific object properties or create calculated properties.
+• Get-Process | Sort-Object -Property WorkingSet -Descending | Select-Object -First 5 - Sort objects by property value and take the top N items.
+• Get-Service | Group-Object -Property Status - Group objects sharing a property value and count occurrences.
+• $nums | Measure-Object -Sum -Average -Maximum -Minimum - Compute numeric statistics across pipeline objects.
+• $items | ForEach-Object { $_.Name.ToUpper() } - Transform or execute an action for every object passing through the pipeline.
+• $obj = [PSCustomObject]@{ Name = "App"; Status = "Running"; Code = 200 } - Construct lightweight custom objects cleanly for structured script output.
+
+### Conditionals & Comparison Operators
+• if ($x -gt 0) { ... } elseif ($x -eq 0) { ... } else { ... } - Conditional branching (PowerShell uses -eq, -gt, -lt instead of ==, >, <).
+• $res = $isOk ? "Ready" : "Pending" - Evaluate an inline ternary conditional expression (PowerShell 7+).
+• $val = $inputVal ?? "Default" - Null-coalescing operator: return right operand if left operand is $null (PowerShell 7+).
+• switch -Wildcard ($opt) { "start*" { ...; break } "stop" { ...; break } default { ... } } - Multi-way pattern/regex/wildcard match (always include break unless fallthrough is desired).
+• ($a -gt 5) -and ($b -lt 10) -or (-not $flag) - Combine boolean expressions using -and, -or, -xor, and -not (or !).
+
+### Loops & Iteration
+• foreach ($item in $items) { ... } - Iterate fast over in-memory collections (faster than pipeline ForEach-Object).
+• for ($i = 0; $i -lt 10; $i++) { ... } - Standard C-style counter-controlled loop.
+• while ($cond) { ... } / do { ... } while ($cond) - Pre-test loop and post-test loop (runs at least once).
+• break / continue - Exit the innermost loop/switch immediately or skip to the next loop iteration.
+• Get-Content -Path ".\data.txt" | ForEach-Object { ... } - Stream a file line-by-line through the pipeline without loading the whole file into RAM.
+
+### Functions, Parameters & Splatting
+• function Get-Greeting { [CmdletBinding()] param([Parameter(Mandatory)][string]$Name, [string]$Prefix = "Hi") "$Prefix, $Name" } - Define an advanced function with mandatory/default typed parameters and common parameters (-Verbose, -ErrorAction).
+• [ValidateSet("Dev", "Staging", "Prod")][string]$Env - Restrict parameter arguments to an explicit whitelist of allowed values.
+• begin { ... } process { ... } end { ... } - Support pipeline input in functions: initialize once (begin), run per piped object (process), finalize (end).
+• $params = @{ Path = ".\logs"; Filter = "*.log"; Recurse = $true }; Get-ChildItem @params - Use Splatting (@params instead of $params) to pass clean hashtable arguments to commands.
+• return $val - Immediately exit a function (note: ALL uncaptured output in a function is implicitly returned to the pipeline).
+
+### Error Handling & File/Web I/O
+• try { ... } catch [System.IO.IOException] { ... } catch { Write-Error $_ } finally { ... } - Catch specific or general terminating exceptions and guarantee cleanup in finally.
+• throw "Fatal configuration error" - Raise a terminating error that halts execution or jumps to the nearest catch block.
+• Get-Content -Path ".\app.json" -Raw | ConvertFrom-Json - Read an entire JSON file as a single string and parse it into a PSCustomObject.
+• $obj | ConvertTo-Json -Depth 5 | Set-Content -Path ".\out.json" -Encoding UTF8 - Serialize an object to JSON (always specify -Depth > 2 for nested objects) and save to file.
+• Import-Csv -Path ".\users.csv" / $data | Export-Csv -Path ".\out.csv" -NoTypeInformation - Parse CSV rows directly into typed objects or export objects cleanly to CSV.
+• Invoke-RestMethod -Uri "https://api.example.com/data" -Method Get -Headers @{ Authorization = "Bearer $token" } - Query REST APIs and automatically parse JSON/XML responses into PowerShell objects.
+
+Reference
+-----------
+
+### Comparison & Containment Operators
+• -eq / -ne - Equal to / not equal to (case-insensitive; prefix with 'c' for case-sensitive, e.g., -ceq)
+• -gt / -ge - Greater than / greater than or equal to
+• -lt / -le - Less than / less than or equal to
+• -like / -notlike - Wildcard pattern matching (* and ?), e.g., "file.txt" -like "*.txt"
+• -match / -notmatch - Regular expression matching (populates automatic $Matches hashtable)
+• -contains / -in - Collection containment checks: $array -contains $item vs. $item -in $array
+• -is / -isnot - Type check operator, e.g., $x -is [int]
+
+### Automatic Built-in Variables
+• $_ / $PSItem - Current object being processed in a pipeline script block
+• $PSScriptRoot - Full directory path of the currently executing script file
+• $PSCommandPath - Full file path and name of the currently executing script
+• $args - Array of undeclared positional arguments passed to a simple function or script
+• $? - Boolean execution status of the last command ($true = succeeded, $false = failed)
+• $LASTEXITCODE - Numeric exit code returned by the last native external executable (e.g., git.exe, ping.exe)
+• $Error - ArrayList of recent error objects recorded in the current session ($Error[0] is most recent)
+• $null - Explicit null/empty value (always place $null on the LEFT in comparisons: $null -eq $var)
+
+### Common Output & Logging Streams
+• Write-Output $obj - Send objects down the standard success pipeline (Stream 1; implicit for bare expressions)
+• Write-Error "Message" - Write a non-terminating error to the error stream (Stream 2)
+• Write-Warning "Message" - Write a warning message to the warning stream (Stream 3)
+• Write-Verbose "Message" - Write detailed diagnostic info visible only when -Verbose is passed (Stream 4)
+• Write-Debug "Message" - Write developer debug info visible only when -Debug is passed (Stream 5)
+• Write-Information "Message" - Write structured informational messages (Stream 6; avoid Write-Host in reusable scripts)
+
+Important Pitfalls & Best Practices
+-------------------------------------
+• Implicit Function Return Pollution - Any uncaptured output inside a function (e.g., [void]$list.Add($x) or Out-Null) leaks into the return value; always suppress unwanted output.
+• `$null` on Left Side of Comparisons - Writing `$arr -eq $null` filters matching elements instead of returning a boolean; always write `$null -eq $arr`.
+• Array `+=` Performance Trap - Using `$arr += $item` inside a loop recreates and copies the entire array on every iteration; use `[System.Collections.Generic.List[object]]::new()` instead.
+• Default `ConvertTo-Json` Depth - `ConvertTo-Json` defaults to `-Depth 2`, silently truncating deeper nested objects into type strings; always pass `-Depth 10`.
+• Native Command Errors vs. `try/catch` - External executables (like `robocopy` or `git`) do not trigger PowerShell `catch` blocks on non-zero exit codes; always inspect `$LASTEXITCODE`.
+
+### Redirection Operators Summary
+OPERATOR        STREAM AFFECTED          BEHAVIOR
+--------------  -----------------------  -------------------------------------------
+> file.txt      Success (Stream 1)       Overwrite file with standard output
+>> file.txt     Success (Stream 1)       Append standard output to file
+2> err.log      Error (Stream 2)         Redirect error stream to file
+2>&1            Error -> Success         Merge error stream into standard output stream
+*> all.log      All Streams (1-6)        Redirect all output, error, warning, and verbose streams
+> $null         Success (Stream 1)       Discard output completely (or pipe to Out-Null)
+
+### Approved PowerShell Verb-Noun Conventions
+APPROVED VERB   PURPOSE                  EXAMPLE COMMAND
+--------------  -----------------------  -------------------------------------------
+Get             Retrieve data/resources  Get-UserProfile, Get-SystemHealth
+Set             Modify existing resource Set-AppConfiguration, Set-ServiceState
+New             Create new resource      New-BackupArchive, New-ReportFile
+Remove          Delete existing resource Remove-TempFiles, Remove-StaleSession
+Invoke          Run action or command    Invoke-ApiRequest, Invoke-CleanupJob
+Test            Verify state (returns bool) Test-PortOpen, Test-ValidConfig
+
+### Scope Modifiers Breakdown
+MODIFIER        SCOPE VISIBILITY         DESCRIPTION
+--------------  -----------------------  -------------------------------------------
+$local:var      Current scope only       Default scope inside functions/scripts (not visible to parent)
+$script:var     Entire script file       Shared across all functions within the same .ps1 file
+$global:var     Entire PowerShell session Visible everywhere across console, modules, and scripts (avoid)
+$using:var      Remote / Parallel blocks Pass local variables into Invoke-Command or ForEach-Object -Parallel

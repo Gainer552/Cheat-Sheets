@@ -1,0 +1,250 @@
+==============================================================================
+SYSTEM ADMINISTRATION CHEAT SHEET
+==============================================================================
+
+Commands
+--------
+
+### Shutdown/Startup
+• sudo poweroff - Shutdown computer.
+• sudo reboot - Reboot computer.
+
+### Directories
+• pwd - Print working directory.
+• cd - Change directory to home.
+• cd . - Previous directory.
+• cd .. - Last 2 directories.
+• la -lah - List files, permissions, and sizes.
+• mkdir [NAME] - Make directory.
+
+
+### File Management
+• sudo chmod +[PERMISSIONS] - Add permissions to file.
+• sudo chmod -[PERMISSIONS] - Remove permissions from file.
+• umask - Shows default permissions for all files.
+• umask [PERMISSIONS] - Temporarily changes default permissions for files.
+• mv [FILE PATH] [NEW DIR] - Move a file.
+• tar -xvf [FILE.tar] - Extract an uncompressed .tar archive.
+• tar -xzvf [FILE.tar.gz] - Extract a gzip-compressed .tar.gz or .tgz archive (requires gzip).
+• tar -xjvf [FILE.tar.bz2] - Extract a bzip2-compressed .tar.bz2 archive (requires bzip2).
+• tar -xJvf [FILE.tar.xz] - Extract an xz-compressed .tar.xz archive (requires xz).
+• tar --zstd -xvf [FILE.tar.zst] - Extract a Zstandard-compressed .tar.zst archive (requires zstd).
+• tar -xvf [ARCHIVE] -C [TARGET_DIR] - Extract any .tar archive into a specific target directory.
+• unzip [FILE.zip] - Extract a .zip archive into the current directory (requires unzip).
+• unzip [FILE.zip] -d [TARGET_DIR] - Extract a .zip archive into a specific directory (requires unzip).
+• unzip -l [FILE.zip] - List the contents of a .zip archive without extracting it (requires unzip).
+• gunzip [FILE.gz] - Decompress a single .gz file in place (requires gzip).
+• bunzip2 [FILE.bz2] - Decompress a single .bz2 file in place (requires bzip2).
+• 7z x [FILE.7z] - Extract a .7z (or .rar/.iso) archive preserving full directory paths (requires p7zip / 7zip).
+• unrar x [FILE.rar] - Extract a .rar archive preserving full directory paths (requires unrar).
+
+
+### Package Management
+• sudo pacman -Syu - Full system upgrade.
+• pacman -S [PACKAGE] - Install a package and its required dependencies.
+• pacman -Rns [PACKAGE] - Remove a package, its unused dependencies, and its configuration files.
+• pacman -Ss [KEYWORD] - Search repositories for a package by name or description.
+• pacman -Qi [PACKAGE] - Display detailed information and dependencies for an installed package.
+• pacman -Qdtq - List orphaned dependencies no longer required by any installed package.
+• yay -S [AUR_PACKAGE] - Install a package and its dependencies from the Arch User Repository (AUR).
+• yay -Yc - Clean up unneeded dependencies installed during AUR builds.
+
+
+### User Management
+• useradd [USERNAME] - Create a user account.
+• useradd -c ["FIRST NAME LAST NAME, PHONE NUMBER, EMAIL ADDRESS"] [USERNAME] - Add user with comments.
+• userdel [USERNAME] - Delete a user account.
+• userdel -r [USERNAME] - Delete a user account along with their home directory and mail spool.
+• su [USERNAME] - Switch user account.
+• usermod -c ["COMMENTS"] - Add comments to a users passwd entry.
+• usermod -e [YYYY-MM-DD] [USERNAME] - Set an expiration date for a user account.
+• usermod -s [SHELL PATH] [USERNAME] - Change users default shell.
+• chage -l [USERNAME] - Password audit.
+• passwd [USERNAME] - Change users password.
+• sudo chage -M [DAYS] -W [WARNING DAYS] [USERNAME] - Set password expiration date with warning. 
+
+### Group Management
+• groupadd [GROUP NAME] - Create a new group.
+• usermod -a -G [GROUP NAME/ID] [USERNAME] - Add user to a group.
+• gpasswd -d [USERNAME] [GROUP NAME] - Remove user from a group.
+• groupdel [GROUP NAME] - Delete an existing group.
+• groupmod -n [NEW GROUP NAME] [OLD GROUP NAME] - Rename an existing group.
+• groupmod -g [NEW GID] [GROUP NAME] - Change the Group ID (GID) of a group.
+
+### Disk Space & Usage Diagnostics
+• df -hT - Display mounted filesystems, filesystem types, and free/used disk space in human-readable units.
+• df -i - Display inode usage across mounted filesystems to check for inode exhaustion.
+• blkid - Display block device attributes including UUIDs and filesystem types.
+• findmnt - Display all currently mounted filesystems in a clean, searchable tree format.
+• mount [DEVICE] [MOUNT_POINT] - Mount a filesystem or partition to a directory.
+• umount [MOUNT_POINT/DEVICE] - Unmount a mounted filesystem safely.
+• fsck -y [DEVICE] - Check and automatically repair an unmounted Linux filesystem
+
+### Formatting
+• lsblk -p -o NAME,MAJ:MIN,RM,SIZE,RO,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS,MODEL,VENDOR,TRAN - Display full /dev/ paths, removable status (RM), read-only status (RO), filesystem type, label, UUID, mount points, hardware model, vendor, and transport type (e.g., usb).
+• wipefs -a [DEVICE] - Wipe all existing partition table and filesystem signatures from the USB drive.
+• fdisk [DEVICE] - Open the interactive partitioning utility for the USB drive (requires util-linux).
+	• g - Create a new empty GPT partition table inside fdisk.
+	• o - Create a new empty MBR/DOS partition table inside fdisk.
+	• n - Create a new partition inside fdisk (press Enter through defaults to use full drive).
+	• t - Change the partition type inside fdisk (e.g., 07 for NTFS/exFAT, 0b for FAT32, 83 for Linux).
+	• w - Write the new partition table to disk and exit fdisk.
+• partprobe [DEVICE] - Force the kernel to re-read the updated partition table immediately without rebooting (requires parted).
+• mkfs.vfat -F 32 -n "[LABEL]" [PARTITION] - Make a FAT32 filesystem for universal compatibility across Linux, Windows, and macOS (requires dosfstools, e.g., /dev/sdb1).
+
+### Encryption
+• cryptsetup luksFormat --type luks2 [PARTITION] - Encrypt the partition using the LUKS2 format and set a passphrase (destroys existing data; requires cryptsetup, e.g., /dev/sdb1).
+• cryptsetup open [PARTITION] [MAPPER_NAME] - Unlock the LUKS2 partition and map it to /dev/mapper/[MAPPER_NAME] so a filesystem can be created.
+• mkfs.ext4 -L "[LABEL]" /dev/mapper/[MAPPER_NAME] - Create an ext4 filesystem inside the unlocked LUKS2 volume (requires e2fsprogs).
+• cryptsetup close [MAPPER_NAME] - Close and lock the newly encrypted LUKS2 volume once formatting is complete.
+• cryptsetup luksAddKey [PARTITION] - Add a backup passphrase or keyfile to an unused LUKS key slot.
+• cryptsetup luksRemoveKey [PARTITION] - Remove an existing passphrase from a LUKS key slot.
+
+### System Monitoring
+• top - Display real-time CPU usage, memory consumption, load averages, and active processes.
+• htop - Launch an interactive, color-coded process and resource viewer with tree view and easy process killing (requires htop).
+• btop - Launch a modern resource monitor displaying real-time CPU, memory, disk, and network graphs (requires btop).
+• ps aux - Take a snapshot of all currently running processes, their PIDs, CPU/memory percentages, and commands.
+• ps aux --sort=-%mem | head -n 10 - List the top 10 memory-consuming processes on the system.
+• ps aux --sort=-%cpu | head -n 10 - List the top 10 CPU-consuming processes on the system.
+• pstree -p - Display running processes as a hierarchical parent-child tree with PIDs (requires psmisc).
+free -h - Display total, used, free, and available RAM and swap memory in human-readable units.
+• uptime - Display how long the system has been running, active user count, and 1-, 5-, and 15-minute load averages.
+• lscpu - Display CPU architecture, core/thread counts, clock speeds, and cache sizes.
+• sar -u 1 5 - Collect and report historical or live CPU activity metrics over 5 one-second intervals (requires sysstat).
+
+### Cron Jobs
+• crontab -e - Edit the current user's crontab file to add, modify, or delete scheduled jobs.
+• crontab -l - Display all active cron jobs scheduled for the current user.
+• crontab -r - Remove the current user's entire crontab file without confirmation (use -ri to prompt first).
+• crontab -u [USERNAME] -l - View the scheduled cron jobs for a specific user (requires root/sudo).
+• crontab -u [USERNAME] -e - Edit the crontab file for a specific user (requires root/sudo).
+• systemctl status cron - Check if the cron daemon is running on Debian/Ubuntu systems.
+• systemctl enable --now cronie - Start and enable the cron daemon at boot on Arch Linux (requires cronie).
+• journalctl -u cron -f - Monitor live cron job execution logs on systemd-based distributions (use crond on RHEL/Arch).
+
+### Logging
+• journalctl -xe - View recent systemd service logs with detailed error explanations.
+• journalctl -u [SERVICE_NAME] -f - Follow live log output for a specific systemd service in real time.
+• journalctl -p err -b - Filter and display all error-level (and higher) system logs since the current boot.
+• dmesg -T --level=err,warn - Display kernel ring buffer hardware and driver errors/warnings with human-readable timestamps.
+• systemctl --failed - List all systemd services or units that have failed to start or crashed.
+• lsof -i :[PORT] - Identify which process and PID is currently listening on or using a specific network port (requires lsof).
+• lsof +D [DIRECTORY] - List all open files and processes currently accessing a specific directory (requires lsof).
+
+### Networking
+• nmcli device status - Check the status of network interfaces managed by NetworkManager.
+• nmcli device wifi list - Scan for and list available Wi-Fi networks.
+• nmcli device wifi connect [SSID] password [PASSWORD] - Connect to a password-protected Wi-Fi network.
+• ifconfig - Display or configure active network interfaces and IP addresses (legacy net-tools).
+• ip link set [INTERFACE] up - Enable a network interface.
+• ip link set [INTERFACE] down - Disable a network interface.
+• iwconfig - Display or configure wireless network interfaces, SSIDs, and signal strength.
+• ss -tulnp - List all listening TCP/UDP ports and the processes using them.
+• ping -c [COUNT] [HOST/IP] - Test network reachability and latency to a target host.
+• traceroute [HOST/IP] - Trace the network path and hops packets take to a destination.
+• dig [DOMAIN] - Query DNS servers for detailed domain name resolution records.
+• nslookup [DOMAIN] - Query DNS to resolve a domain name to an IP address (or vice versa).
+• wget [URL] - Download a file from a web or FTP server via the command line.
+• nc -zv [HOST/IP] [PORT] - Test if a specific TCP port is open and reachable on a remote host.
+• tcpdump -i [INTERFACE] - Capture and inspect live network packets on an interface.
+• hostnamectl - View or set the system's hostname.
+
+### Chroot & Recovery Environment
+• mount [ROOT_PARTITION] /mnt - Mount a broken system's root partition onto /mnt from a live recovery environment.
+• mount --rbind /dev /mnt/dev && mount --make-rslave /mnt/dev - Bind-mount active hardware device nodes into the recovery root before chrooting.
+• mount -t proc /proc /mnt/proc && mount -t sysfs /sys /mnt/sys - Mount virtual kernel and process filesystems into the recovery root before chrooting.
+• chroot /mnt /bin/sh - Enter the mounted root filesystem using the universal POSIX shell (/bin/sh) to perform offline system repairs.
+• mount -o remount,rw / - Remount a read-only root filesystem as read-write during single-user recovery so configuration files can be edited.
+
+### Process, Memory & Service Recovery
+• ps -ef - List all running processes and their parent PIDs using standard POSIX syntax.
+• kill -15 [PID] - Send SIGTERM to gracefully stop a hung or misbehaving process.
+• kill -9 [PID] - Send SIGKILL to forcefully terminate an unresponsive process immediately.
+• df -Pk - Display mounted filesystem disk space usage in standard POSIX 1024-byte blocks to identify full partitions (such as /var or /).
+• du -sk [DIRECTORY]/* - Summarize disk usage in kilobytes for each item inside a directory using POSIX flags to locate runaway log or cache files.
+
+### Permissions, Configuration & Boot Repair
+• chmod 0440 /etc/sudoers - Restore the mandatory read-only permissions on /etc/sudoers if broken permissions lock out sudo.
+• chmod 0600 /etc/shadow - Restore secure permissions on /etc/shadow if improper permissions break authentication.
+• chown root:root /etc/sudoers /etc/passwd /etc/shadow - Restore root ownership on critical authentication files.
+• visudo -c - Validate /etc/sudoers syntax safely to prevent syntax errors from locking out administrative access.
+• dmesg - Read the kernel ring buffer to diagnose hardware failures, kernel panics, or missing driver errors during boot.
+• telinit 1 - Switch to traditional single-user maintenance runlevel on SysVinit or systemd-compatible systems.
+• shutdown -r now - Safely terminate processes, sync filesystems, and reboot the system immediately after completing repairs.
+
+### Miscellaneous
+• su root - Login as root user.
+• env - View environment variables.
+• echo $SHLVL - Display shell level.
+
+Reference
+-----------
+
+### Symbolic Mode Permissions
+
+• r - Read
+• w - Write
+• x - Execute
+
+### Numerical Position Values
+• 4 - Read
+• 2 - write
+• 1 - Execute
+• 0 - None
+
+### Group Permissions
+• u - User
+• g - Group
+• o - Other
+• a - All
+
+Important Files
+---------------
+• /etc/bashrc - Global Bash settings.
+• /etc/profile - Variables, paths, and global user settings.
+• /etc/skel - Files for users upon account creation.
+
+### Permissions Breakdown
+TYPE  USER  GROUP  OTHER
+----  ----  -----  -----
+d     rwx   r-x    r-x
+
+### /etc/passwd Entry Breakdown
+USER   PW UID  GID  USER INFO (GECOS)                                  HOME DIR     SHELL
+------ -- ---- ---- -------------------------------------------------- ----
+jsmith:x :1007:1007:Jane Smith,Room 26,212-555-1000,jsmith@example.com:/home/jsmith:/bin/bash
+
+### User and Group ID Numbering Conventions
+UID      GID      DESCRIPTION
+-------  -------  ------------------------
+0        0        Root
+1-999    1-999    System/service accounts
+1000+    1000+    User accounts
+
+### Crontab Schedule Syntax
+MIN     HOUR    DOM     MON     DOW     COMMAND
+------  ------  ------  ------  ------  ----------------
+*       *       *       *       *       /path/to/command
+(0-59)  (0-23)  (1-31)  (1-12)  (0-7)
+
+
+FIELD  NAME          ALLOWED VALUES   SPECIAL CHARACTERS
+-----  ------------  ---------------  ------------------
+MIN    Minute        0-59             * , - /
+HOUR   Hour          0-23             * , - /
+DOM    Day of Month  1-31             * , - /
+MON    Month         1-12             * , - /
+DOW    Day of Week   0-7 (0,7 = Sun)  * , - /
+
+### Secure Services
+PROTOCOL  PORT     DESCRIPTION
+--------  -------  ------------------------
+https     443/tcp  HTTP protocol over TLS/SSL
+https     443/udp  HTTP protocol over TLS/SSL
+ldaps     636/tcp  LDAP over SSL
+ldaps     636/udp  LDAP over SSL
+imaps     993/tcp  IMAP over SSL
+imaps     993/udp  IMAP over SSL
+pop3s     995/tcp  POP-3 over SSL
+pop3s     995/udp  POP-3 over SSL

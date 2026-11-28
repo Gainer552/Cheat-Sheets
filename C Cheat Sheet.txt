@@ -1,0 +1,164 @@
+==============================================================================
+C CHEAT SHEET
+==============================================================================
+
+Syntax & Operations
+-------------------
+
+### Program Structure & Compilation
+• #include <stdio.h> - Include standard library header files into the translation unit.
+• #include "my_header.h" - Include local project header files using relative search paths.
+• #define MAX_SIZE 1024 - Define a preprocessor macro constant (or function-like macro).
+• #ifndef HEADER_H / #define HEADER_H / #endif - Use include guards to prevent multiple header inclusion.
+• int main(int argc, char *argv[]) { return 0; } - Standard program entry point accepting CLI argument count and vector.
+• gcc -Wall -Wextra -Werror -std=c17 -O2 main.c -o app - Compile C source with strict warnings, C17 standard, and optimization.
+• gcc -g -fsanitize=address,undefined main.c -o app - Compile with debug symbols and Address/UndefinedBehavior sanitizers.
+
+### Variables & Primitive Types
+• int count = 42; - Declare a signed integer (typically 32-bit; use <stdint.h> for exact widths).
+• int32_t a = -10; uint64_t b = 100ULL; - Use exact-width signed and unsigned integers from <stdint.h>.
+• size_t len = sizeof(arr); - Unsigned integer type guaranteed to hold the maximum size of any object.
+• double pi = 3.14159; float f = 2.5f; - Declare double-precision and single-precision floating-point numbers.
+• char ch = 'A'; - Declare a single 1-byte character (integer ASCII/UTF-8 code unit).
+• bool is_valid = true; - Declare a boolean value (requires <stdbool.h> prior to C23).
+• const int MAX = 100; - Declare a read-only variable whose value cannot be modified after initialization.
+• static int counter = 0; - Restrict linkage to the current file (global) or preserve value across calls (local).
+• (double)total / count - Explicitly cast an operand to avoid unintended integer division truncation.
+
+### Operators & Bitwise Manipulation
+• x++, ++x, x--, --x - Post-increment/decrement (evaluates before change) and pre-increment/decrement (after).
+• a && b, a || b, !a - Short-circuiting logical AND, logical OR, and logical NOT.
+• a & b, a | b, a ^ b, ~a - Bitwise AND, OR, XOR, and one's complement NOT.
+• x << n, x >> n - Left bit-shift and right bit-shift by n positions (prefer unsigned types for shifts).
+• flags |= (1U << bit); - Set a specific bit at index bit to 1.
+• flags &= ~(1U << bit); - Clear a specific bit at index bit to 0.
+• flags ^= (1U << bit); - Toggle a specific bit at index bit.
+• (flags & (1U << bit)) != 0 - Test whether a specific bit at index bit is set.
+
+### Control Flow
+• if (cond) { ... } else if (cond2) { ... } else { ... } - Execute conditional branches based on non-zero truthiness.
+• int max = (a > b) ? a : b; - Evaluate an inline ternary conditional expression.
+• switch (code) { case 1: ... break; default: ... break; } - Multi-way branch on integer/enum constants (always include break).
+• for (size_t i = 0; i < n; i++) { ... } - Standard counter-controlled loop.
+• while (cond) { ... } / do { ... } while (cond); - Pre-test loop and post-test loop (runs at least once).
+• break; / continue; - Exit the innermost loop/switch immediately or skip to the next loop iteration.
+• goto cleanup; - Jump to a local label within the same function (idiomatic for centralized error cleanup).
+
+### Pointers & References
+• int *ptr = &x; - Declare a pointer storing the memory address of variable x (& = address-of operator).
+• int val = *ptr; - Dereference a pointer to read or write the value at its memory address (* = indirection).
+• int *ptr = NULL; - Initialize pointers to NULL when they do not yet point to valid memory.
+• const int *p; / int * const p; - Pointer to constant int (read-only data) vs. constant pointer to int (fixed address).
+• void *generic_ptr; - Untyped generic pointer (must be cast to a concrete pointer type before dereferencing).
+• int (*fn_ptr)(int, int) = &add; - Declare and assign a function pointer for callbacks and dispatch tables.
+• ptr + 1 - Pointer arithmetic; advances the address by 1 * sizeof(*ptr) bytes.
+
+### Arrays & C-Strings
+• int nums[5] = {1, 2, 3, 4, 5}; - Declare and initialize a fixed-size stack array (zero-initializes remaining elements).
+• size_t count = sizeof(nums) / sizeof(nums[0]); - Compute element count of a stack array in the same scope (fails on decayed pointers).
+• char str[] = "Hello"; - Declare a null-terminated char array ({'H','e','l','l','o','\0'}; length 5, size 6).
+• strlen(str) - Return length of a null-terminated string excluding '\0' (requires <string.h>).
+• snprintf(buf, sizeof(buf), "%s: %d", name, id); - Safely format strings into a bounded buffer with guaranteed null termination.
+• strncmp(s1, s2, n) == 0 - Compare up to n characters of two strings (returns 0 when equal).
+• memcpy(dst, src, bytes); - Copy raw non-overlapping memory blocks (use memmove if regions may overlap).
+• memset(buf, 0, sizeof(buf)); - Fill a block of memory with a constant byte value (commonly used to zero structs/buffers).
+
+### Dynamic Memory Management (<stdlib.h>)
+• int *arr = malloc(n * sizeof(*arr)); - Allocate n uninitialized elements on the heap (always check for NULL).
+• int *arr = calloc(n, sizeof(*arr)); - Allocate n zero-initialized elements on the heap (checks overflow on n * size).
+• int *tmp = realloc(arr, new_n * sizeof(*arr)); - Resize an existing heap allocation (assign to temp pointer first to avoid leaks on NULL).
+• free(arr); arr = NULL; - Release heap memory back to the allocator and nullify pointer to prevent use-after-free.
+
+### Structs, Unions & Enums
+• typedef struct { int x; int y; } Point; - Define a composite value type grouping heterogeneous fields.
+• Point p = {.x = 10, .y = 20}; - Initialize struct fields explicitly using C99+ designated initializers.
+• p.x = 5; ptr->y = 15; - Access struct members via dot operator (.) on values and arrow operator (->) on pointers.
+• union Data { int i; float f; char bytes[4]; }; - Overlay multiple members in the same memory location (sized to largest member).
+• typedef enum { STATUS_OK = 0, STATUS_ERR = -1 } Status; - Define named integer constants for readable state and error codes.
+
+### File & Standard I/O (<stdio.h>)
+• printf("Val: %d, Str: %s\n", x, str); - Print formatted output to stdout.
+• fprintf(stderr, "Error: %s\n", msg); - Print formatted diagnostic output to unbuffered stderr.
+• FILE *fp = fopen("data.txt", "r"); - Open a file stream ("r", "w", "a", "rb", "wb"; always check fp != NULL).
+• fgets(line, sizeof(line), fp) - Safely read a line from a file stream into a bounded buffer (never use gets()).
+• fread(buf, sizeof(buf[0]), count, fp) - Read binary items from a file stream (use fwrite() for binary output).
+• fclose(fp); - Flush buffers and close an open file stream.
+
+Reference
+-----------
+
+### Common Format Specifiers (printf / scanf)
+• %d / %i - Signed decimal int
+• %u - Unsigned decimal int
+• %ld / %lu - Signed / unsigned long int
+• %zu - size_t (unsigned size value)
+• %f / %lf - float / double (use %.2f for 2 decimal places)
+• %c / %s - Single char / null-terminated char* string
+• %p - Pointer memory address in hexadecimal (cast pointer to (void*))
+• %x / %X - Unsigned hexadecimal integer (lowercase / uppercase)
+
+### Storage Classes & Type Qualifiers
+• auto - Default automatic storage duration inside a block (destroyed on scope exit)
+• static - Static storage duration (persists for entire program runtime; internal file linkage at file scope)
+• extern - Declares a global variable or function defined in another translation unit
+• const - Object cannot be modified through this identifier after initialization
+• volatile - Prevents compiler from optimizing away reads/writes (used for hardware registers/signals)
+• restrict - Hints to compiler that a pointer is the sole alias to its target memory (C99+)
+
+### Essential Standard Library Headers
+• <stdio.h> - File and console input/output (printf, fprintf, fopen, fgets, fread, fwrite)
+• <stdlib.h> - Dynamic memory, conversions, sorting, exit codes (malloc, calloc, realloc, free, qsort, exit)
+• <string.h> - Null-terminated string and raw memory utilities (strlen, strcmp, strncpy, memcpy, memmove, memset)
+• <stdint.h> - Fixed-width integer types (int8_t, uint16_t, int32_t, uint64_t, uintptr_t)
+• <stdbool.h> - Boolean macro definitions (bool, true, false)
+• <stddef.h> - Standard definitions (size_t, ptrdiff_t, NULL, offsetof)
+• <errno.h> - System error reporting variable (errno) and error codes (used with perror / strerror)
+• <assert.h> - Runtime diagnostic assertions (assert(expr); disabled with -DNDEBUG)
+• <math.h> - Floating-point math functions (sqrt, pow, sin, cos, fabs; link with -lm on Unix)
+
+Important Pitfalls & Undefined Behavior
+---------------------------------------
+• Buffer Overflow - Writing past the bounds of an array or string buffer; always pass explicit buffer sizes.
+• Dangling / Wild Pointers - Dereferencing uninitialized pointers or memory after free() has been called.
+• Memory Leaks - Losing all pointer references to malloc/calloc memory without calling free().
+• Signed Integer Overflow - Exceeding INT_MAX or going below INT_MIN triggers Undefined Behavior (unsigned wraps modulo 2^n).
+• Uninitialized Local Variables - Automatic stack variables hold indeterminate garbage values until explicitly assigned.
+
+### Memory Regions Layout
+REGION         LIFETIME               MANAGED BY          TYPICAL CONTENTS
+-------------  ---------------------  ------------------  -------------------------------------------
+Text / Code    Entire program         OS / Loader         Compiled machine instructions (read-only)
+Data / BSS     Entire program         Compiler / OS       Global and static variables (init / zeroed)
+Heap           malloc() to free()     Programmer          Dynamically sized arrays, structs, buffers
+Stack          Function call scope    Compiler (CPU SP)   Local variables, function arguments, return addr
+
+### File Open Modes (fopen)
+MODE   DESCRIPTION
+-----  ----------------------------------------------------
+"r"    Open existing text file for reading (returns NULL if missing)
+"w"    Create empty text file or truncate existing file for writing
+"a"    Open or create text file for appending at end of file
+"r+"   Open existing text file for both reading and writing
+"rb"   Open existing binary file for reading (append 'b' to any mode for binary)
+
+### Common Undefined Behaviors to Avoid
+MISTAKE                         CONSEQUENCE                         SAFE ALTERNATIVE
+------------------------------  ----------------------------------  -------------------------------------------
+gets(buf)                       Unbounded buffer overflow           fgets(buf, sizeof(buf), stdin)
+strcpy(dst, src)                Overwrites past dst if src is long  snprintf(dst, sizeof(dst), "%s", src)
+Returning &local_var            Dangling pointer to invalid stack   Return by value or heap-allocate with malloc
+Forgetting '\0' in char[]       strlen/printf read past array end   Ensure array size >= len + 1 and set '\0'
+Double free(ptr)                Heap corruption / security exploit  Set ptr = NULL immediately after free(ptr)
+
+### Operator Precedence (Highest to Lowest)
+PRECEDENCE  OPERATORS                   DESCRIPTION
+----------  --------------------------  -------------------------------------------
+1           (), [], ->, .               Function call, array subscript, member access
+2           ++, --, +, -, !, ~, *, &    Unary postfix/prefix, dereference, address-of, sizeof
+3           *, /, %                     Multiplication, division, modulo
+4           +, -                        Addition, subtraction
+5           <<, >>                      Bitwise left and right shifts
+6           <, <=, >, >=, ==, !=        Relational and equality comparisons
+7           &, ^, |                     Bitwise AND, XOR, OR
+8           &&, ||                      Logical AND, logical OR
+9           ?:, =, +=, -=, *=, /=       Ternary conditional and assignment operators (lowest)
